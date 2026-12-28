@@ -1,9 +1,9 @@
 import os
-from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
 import wave
+from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
@@ -30,7 +30,7 @@ class VoiceTests(unittest.TestCase):
         self.write_tones()
         original = self.source.read_bytes()
         duration = audio.clean(self.source, self.dest)
-        self.assertAlmostEqual(duration, 2.8, delta=.12)
+        self.assertAlmostEqual(duration, 2.8, delta=0.12)
         with wave.open(str(self.dest), "rb") as f:
             self.assertEqual(f.getparams()[:3], (1, 2, 16000))
             self.assertEqual(duration, f.getnframes() / 16000)
@@ -61,9 +61,9 @@ class VoiceTests(unittest.TestCase):
         duration = audio.clean(Path(os.environ["STUDIO_TEST_WAV"]), self.dest)
         words = transcription.transcribe(self.dest)
         self.assertTrue(words)
-        self.assertTrue(all(0 <= w["start"] < w["end"] <= duration + .001 for w in words))
+        self.assertTrue(all(0 <= w["start"] < w["end"] <= duration + 0.001 for w in words))
         cues, engine = transcription.lips(self.dest, words)
         self.assertEqual(engine, "rhubarb")
         self.assertTrue(all(c["value"] in "ABCDEFGHX" for c in cues))
         self.assertGreater(len(set(c["value"] for c in cues)), 1)
-        self.assertAlmostEqual(cues[-1]["end"], duration, delta=.02)
+        self.assertAlmostEqual(cues[-1]["end"], duration, delta=0.02)

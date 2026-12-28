@@ -1,0 +1,20 @@
+[
+ ["sandwich(es)?|packed lunch", "cafe", "sandwich", "joy", "Food"],
+ ["tuition|student loan|bill(s)?|fees?", "classroom", "bill", "focused", "Tuition"],
+ ["wallet|broke|empty pockets", "", "wallet", "wry", "Budget"],
+ ["bank|paycheck|balance|credit card|savings|dollars?|rent|salary|money|expensive|price", "", "balance", "focused", "Budget"],
+ ["passport|immigration|visa|work permit|opt|cpt", "airport", "passport", "focused", "LifeAbroad"],
+ ["suitcases?|luggage|flight|flew|landed|plane|packed", "airport", "luggage", "warm", "MovingAbroad"],
+ ["airport|gate|terminal|boarding", "airport", "walk", "focused", "Travel"],
+ ["basketball|hoops|game|team practice", "street", "basketball", "warm", "Basketball"],
+ ["call(ed|ing)?|phone|mom|mum|dad|mother|father|parents", "bedroom", "call", "warm", "Family"],
+ ["belgrade|serbia|moved|america|europe", "street", "walk", "wry", "LifeAbroad"],
+ ["coffee|cafe|breakfast|lunch|dinner|restaurant|eat(ing)?", "cafe", "coffee", "warm", "DailyLife"],
+ ["university|stud(y|ying)|college|class|exam|professor|school|degree|campus|student", "classroom", "explain", "focused", "StudentLife"],
+ ["interview|work|job|sales|client|customer|office|business|company|career", "office", "sit", "focused", "WorkLife"],
+ ["travel|driv(e|ing)|road|traffic|car|highway", "car", "explain", "wry", "Travel"],
+ ["japan(ese)?|tokyo|kyoto", "japan", "walk", "warm", "Japan"],
+ ["beach|hike|mountain|lake|dream|freedom|future|sunset", "mountains", "think", "warm", "Reflection"],
+ ["sleep|bed(room)?|home|alone|family|apartment", "bedroom", "sit", "sad", "Home"],
+ ["think(ing)?|wonder|plan|imagine|realize(d)?", "", "think", "wry", "Reflection"]
+]

@@ -1,6 +1,6 @@
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 
 from PIL import Image, ImageColor
 
@@ -8,8 +8,9 @@ from pipeline import subtitles
 
 
 def phrase(text):
-    return [{"start": .3 * i, "end": .3 * i + .28, "text": word}
-            for i, word in enumerate(text.split())]
+    return [
+        {"start": 0.3 * i, "end": 0.3 * i + 0.28, "text": word} for i, word in enumerate(text.split())
+    ]
 
 
 class CaptionTests(unittest.TestCase):
@@ -40,12 +41,12 @@ class CaptionTests(unittest.TestCase):
                 subtitles.draw(image, groups, 0, "off")
                 subtitles.draw(image, groups, 20, "highlight")
                 self.assertIsNone(image.getbbox())
-                subtitles.draw(image, groups, .1, "plain")
+                subtitles.draw(image, groups, 0.1, "plain")
                 x, y, right, bottom = image.getbbox()
-                self.assertLessEqual(right - x, .78 * width)
-                self.assertAlmostEqual((y + bottom) / 2, .70 * image.height, delta=1)
+                self.assertLessEqual(right - x, 0.78 * width)
+                self.assertAlmostEqual((y + bottom) / 2, 0.70 * image.height, delta=1)
                 if text.startswith("I "):
                     gold = ImageColor.getrgb(subtitles.GOLD)
                     self.assertNotIn(gold, {color for _, color in image.getcolors(1024)})
-                    subtitles.draw(image, groups, .1, "highlight")
+                    subtitles.draw(image, groups, 0.1, "highlight")
                     self.assertIn(gold, {color for _, color in image.getcolors(1024)})

@@ -1,0 +1,1703 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Content Studio</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23d64222' rx='9'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' d='M7 14v4m6-11v18m6-15v12m6-9v6'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        --paper: #f8f7f2;
+        --panel: #fffefa;
+        --ink: #23231f;
+        --muted: #676760;
+        --line: #d9d8cf;
+        --red: #cf401e;
+        --tint: #fae8df;
+        --green: #367357;
+        --mono: Consolas, "Liberation Mono", monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font:
+          15px/1.45 "Segoe UI",
+          Arial,
+          sans-serif;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      a,
+      .link,
+      select,
+      summary {
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      button,
+      a {
+        border: 0;
+        background: none;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        color: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        padding: 0;
+        transition:
+          background 0.15s,
+          color 0.15s,
+          border-color 0.15s;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 3px solid #4184b5;
+        outline-offset: 3px;
+      }
+      svg {
+        flex: none;
+        vertical-align: middle;
+      }
+      .i {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        font:
+          600 27px/1.22 "Segoe UI",
+          Arial,
+          sans-serif;
+        letter-spacing: -1px;
+      }
+      h3 {
+        font-size: 18px;
+        letter-spacing: -0.45px;
+      }
+      .sub,
+      small {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .btn {
+        border-radius: 10px;
+        min-height: 42px;
+        padding: 0 16px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        box-shadow: 0 1px 2px #00000008;
+      }
+      .btn:enabled:hover,
+      a.btn:hover {
+        background: #f2f0e9;
+        border-color: #c1c0b5;
+      }
+      .primary,
+      .dark {
+        background: var(--red);
+        color: #fff;
+        border-color: transparent;
+      }
+      .primary:enabled:hover {
+        background: #b33618;
+      }
+      .dark,
+      a.dark {
+        background: var(--ink);
+        color: #fff;
+      }
+      .dark:enabled:hover,
+      a.dark:hover {
+        background: #40403b;
+      }
+      .text:hover:not(:disabled) {
+        color: var(--red);
+      }
+      .icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        flex: none;
+      }
+      .icon:hover {
+        background: #0000000c;
+      }
+      .shell {
+        max-width: 1200px;
+        padding: 0 48px;
+        margin: auto;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      header .shell,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header .shell {
+        height: 80px;
+        gap: 52px;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 21px;
+        letter-spacing: -1px;
+        font-weight: 750;
+      }
+      .logo svg {
+        width: 36px;
+        height: 36px;
+      }
+      nav {
+        display: flex;
+        align-self: stretch;
+        gap: 30px;
+      }
+      nav button {
+        position: relative;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--muted);
+      }
+      nav button[aria-pressed="true"] {
+        color: var(--ink);
+        font-weight: 650;
+      }
+      nav button[aria-pressed="true"]:after {
+        content: "";
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--red);
+      }
+      #connection {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: auto;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      #connection:before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--green);
+      }
+      #connection.warn:before {
+        background: var(--red);
+      }
+      main.shell {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(300px, 31vw, 370px);
+        gap: clamp(42px, 6vw, 92px);
+        padding-top: 44px;
+        padding-bottom: 88px;
+      }
+      .bar {
+        height: 36px;
+        margin-bottom: 21px;
+      }
+      .bar .text {
+        color: #505149;
+        font-size: 14px;
+      }
+      #drop {
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--panel);
+        padding: 30px 30px 26px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 2px 5px #3d352509;
+      }
+      #drop.drag {
+        background: #fff6f0;
+        border: 1px dashed var(--red);
+      }
+      #clock {
+        font: 500 39px/1.2 var(--mono);
+        letter-spacing: -2px;
+        display: block;
+      }
+      #drop.live #clock {
+        color: var(--red);
+      }
+      #wave {
+        display: block;
+        width: 100%;
+        height: 100px;
+        margin: 12px 0 20px;
+      }
+      .controls {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+      }
+      .controls .btn {
+        font-size: 15px;
+        min-height: 46px;
+        min-width: 150px;
+      }
+      .rec {
+        width: 13px;
+        height: 13px;
+        border-radius: 100%;
+        background: currentColor;
+      }
+      .live .rec {
+        border-radius: 2px;
+      }
+      #hint {
+        display: block;
+        margin-top: 14px;
+      }
+      #configLine {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        align-items: center;
+        margin-top: 17px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      #configLine span + span:before {
+        content: "";
+        display: inline-block;
+        width: 3px;
+        height: 3px;
+        background: #a4a49b;
+        border-radius: 100%;
+        vertical-align: middle;
+        margin-right: 12px;
+      }
+      #queue {
+        margin-top: 42px;
+      }
+      #queue > .row:first-child {
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--line);
+      }
+      #queue h2 {
+        font-size: 22px;
+        letter-spacing: -0.7px;
+      }
+      #exportAll {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      #exportAll:hover {
+        color: var(--red);
+      }
+      #empty {
+        padding: 24px 0;
+      }
+      #empty p {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      #empty small {
+        display: block;
+        margin-top: 4px;
+      }
+      #demo {
+        min-height: 38px;
+        font-size: 13px;
+      }
+      #send {
+        width: 100%;
+        margin-top: 16px;
+      }
+      .item {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .item .select {
+        flex: 1;
+        min-width: 0;
+        text-align: left;
+        justify-content: flex-start;
+        gap: 13px;
+      }
+      .item .tile {
+        width: 40px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        flex: none;
+        background: #ecebe4;
+        border-radius: 9px;
+      }
+      .item .select:hover .tile,
+      .item.selected .tile {
+        background: var(--tint);
+        color: var(--red);
+      }
+      .item .details {
+        min-width: 0;
+      }
+      .item .name,
+      .item small {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+      }
+      .item small {
+        font-size: 12px;
+        font-weight: 400;
+        margin-top: 3px;
+      }
+      .item .ready {
+        color: var(--green);
+      }
+      .item .problem {
+        color: #ae2a10;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      .item progress {
+        height: 5px;
+        width: 100%;
+        accent-color: var(--red);
+      }
+      .item audio {
+        width: 100%;
+        height: 36px;
+      }
+      #previous {
+        max-height: 425px;
+        overflow: auto;
+        padding-right: 3px;
+      }
+      #preview {
+        min-width: 0;
+      }
+      #preview h2 {
+        font-size: 22px;
+        letter-spacing: -0.7px;
+      }
+      #previewLabel {
+        font-size: 13px;
+        color: var(--muted);
+        text-overflow: ellipsis;
+        overflow: hidden;
+        white-space: nowrap;
+        min-width: 0;
+      }
+      .screen {
+        aspect-ratio: 9/16;
+        position: relative;
+        border-radius: 17px;
+        overflow: hidden;
+        background: #e7e4d8;
+        box-shadow: 0 3px 10px #211c100d;
+        isolation: isolate;
+      }
+      .screen:after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        border-radius: inherit;
+        border: 1px solid #0001;
+      }
+      .screen img,
+      .screen video {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        position: absolute;
+        inset: 0;
+      }
+      .screen video {
+        background: #141412;
+        object-fit: contain;
+      }
+      #posterError,
+      #overlay {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        padding: 20px;
+        text-align: center;
+        overflow-wrap: anywhere;
+      }
+      #overlay {
+        background: #24211aab;
+        color: white;
+        font-weight: 600;
+        font-size: 17px;
+        backdrop-filter: blur(3px);
+      }
+      #overlay progress {
+        width: 75%;
+        height: 6px;
+        accent-color: var(--red);
+        margin-top: 12px;
+      }
+      #downloads {
+        display: flex;
+        gap: 9px;
+        margin: 14px 0 7px;
+      }
+      #downloads a {
+        flex: 1;
+        font-size: 13px;
+        padding: 0 10px;
+      }
+      #stats {
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 20px;
+      }
+      details {
+        border-top: 1px solid var(--line);
+      }
+      summary {
+        font-size: 15px;
+        font-weight: 600;
+        padding: 15px 0;
+      }
+      #publishCopy {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 14px;
+      }
+      #copy {
+        margin: 14px 0 20px;
+      }
+      .scene {
+        padding: 0 0 18px;
+      }
+      .scene .text {
+        white-space: normal;
+        align-items: flex-start;
+        justify-content: flex-start;
+        text-align: left;
+        font-size: 14px;
+        font-weight: 500;
+        width: 100%;
+      }
+      .scene .time {
+        color: var(--red);
+        font: 600 13px/1.6 var(--mono);
+      }
+      .scene .row {
+        margin-top: 8px;
+        gap: 7px;
+      }
+      .scene select {
+        font-size: 13px;
+        padding: 5px;
+        min-height: 36px;
+      }
+      .scene .icon {
+        border: 1px solid var(--line);
+      }
+      dialog {
+        width: min(94vw, 510px);
+        max-height: 90dvh;
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--panel);
+        padding: 23px 28px;
+        color: var(--ink);
+        box-shadow: 0 20px 85px #22171033;
+      }
+      dialog::backdrop {
+        background: #211e1861;
+        backdrop-filter: blur(3px);
+      }
+      dialog h2 {
+        font-size: 23px;
+      }
+      .fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 19px 15px;
+        margin: 22px 0;
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        min-width: 0;
+      }
+      select {
+        display: block;
+        font-size: 14px;
+        font-weight: 400;
+        border-radius: 8px;
+        background: var(--panel);
+        border: 1px solid #cfcfc5;
+        width: 100%;
+        min-width: 0;
+        min-height: 41px;
+        padding: 7px;
+        margin-top: 6px;
+      }
+      input[type="range"] {
+        width: 100%;
+        accent-color: var(--red);
+      }
+      input[type="checkbox"] {
+        accent-color: var(--red);
+        width: 17px;
+        height: 17px;
+        margin: 0 6px 0 0;
+        vertical-align: middle;
+      }
+      .wide {
+        grid-column: 1/-1;
+      }
+      dialog .end {
+        padding-top: 20px;
+        margin-top: 25px;
+        border-top: 1px solid var(--line);
+      }
+      #assets .fields {
+        gap: 20px;
+        margin: 20px 0;
+      }
+      #assets .fieldBox {
+        background: var(--panel);
+        padding: 8px 24px 24px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+      }
+      #assets h3 {
+        margin-top: 30px;
+      }
+      #assets label small {
+        font-weight: 400;
+      }
+      #assets .btn {
+        margin-top: 10px;
+      }
+      #assets .assetHelp {
+        margin: 12px 0;
+      }
+      #alert {
+        max-width: min(90vw, 500px);
+        position: fixed;
+        bottom: 23px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--ink);
+        color: white;
+        padding: 9px 10px 9px 18px;
+        border-radius: 10px;
+        box-shadow: 0 4px 28px #1112;
+        font-size: 14px;
+        z-index: 20;
+      }
+      #alert span {
+        overflow-wrap: anywhere;
+        max-height: 30vh;
+        overflow: auto;
+      }
+      #alert .icon:hover {
+        background: #fff2;
+      }
+      @media (min-width: 761px) and (max-height: 875px) {
+        main.shell {
+          padding-top: 30px;
+          grid-template-columns: minmax(0, 1fr) clamp(285px, calc((100vh - 196px) * 0.5625), 370px);
+        }
+        header .shell {
+          height: 68px;
+        }
+        .bar {
+          margin-bottom: 16px;
+        }
+        #queue {
+          margin-top: 34px;
+        }
+      }
+      @media (max-width: 975px) {
+        .shell {
+          padding-left: 28px;
+          padding-right: 28px;
+        }
+        header .shell {
+          gap: 35px;
+        }
+        main.shell {
+          gap: 35px;
+          padding-top: 35px;
+        }
+        #drop {
+          padding: 24px 16px;
+        }
+        #empty {
+          align-items: flex-start;
+          flex-wrap: wrap;
+        }
+        .controls .btn {
+          min-width: 124px;
+        }
+        .row {
+          gap: 8px;
+        }
+        #assets .fields {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 760px) {
+        .shell {
+          padding: 0 20px;
+        }
+        main.shell {
+          grid-template-columns: 100%;
+          max-width: 580px;
+          gap: 32px;
+          padding-top: 24px;
+        }
+        header .shell {
+          height: 68px;
+          gap: 0;
+          justify-content: space-between;
+        }
+        .logo {
+          font-size: 18px;
+          gap: 7px;
+        }
+        .logo svg {
+          width: 30px;
+          height: 30px;
+        }
+        nav {
+          gap: 18px;
+        }
+        nav button {
+          font-size: 14px;
+        }
+        #connection {
+          display: none;
+        }
+        .bar {
+          margin-bottom: 14px;
+        }
+        h1,
+        h2 {
+          font-size: 24px;
+        }
+        #queue {
+          margin-top: 28px;
+        }
+        #preview {
+          width: min(100%, 360px);
+          margin: auto;
+        }
+        #empty {
+          padding-bottom: 0;
+        }
+        #wave {
+          height: 84px;
+          margin: 10px 0 16px;
+        }
+        #previous {
+          max-height: 240px;
+        }
+        #configLine {
+          font-size: 12px;
+          gap: 7px;
+        }
+        #configLine span + span:before {
+          margin-right: 7px;
+        }
+        #drop {
+          padding: 24px 12px;
+        }
+        .controls .btn {
+          font-size: 14px;
+          padding: 0 10px;
+          min-width: 112px;
+        }
+        .fields {
+          gap: 16px 10px;
+        }
+        dialog {
+          padding: 18px;
+        }
+        #clock {
+          font-size: 34px;
+        }
+      }
+      @media (max-width: 375px) {
+        .logo {
+          font-size: 16px;
+        }
+        .logo svg {
+          width: 25px;
+        }
+        nav {
+          gap: 13px;
+        }
+        #configLine {
+          flex-wrap: wrap;
+        }
+        .controls {
+          gap: 7px;
+        }
+        .controls .btn {
+          min-width: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="shell">
+        <div class="logo">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <rect x="1" y="1" width="38" height="38" rx="11" fill="var(--red)" />
+            <path
+              fill="none"
+              stroke="white"
+              stroke-width="3.1"
+              stroke-linecap="round"
+              d="M9 17v6m5.5-11v16M20 8v24m5.5-18v12m5.5-9v6"
+            />
+          </svg>
+          Content Studio
+        </div>
+        <nav aria-label="Workspace">
+          <button id="studioTab" aria-pressed="true">Studio</button
+          ><button id="assetsTab" aria-pressed="false">Assets</button>
+        </nav>
+        <span id="connection" class="warn">Connecting</span>
+      </div>
+    </header>
+    <main class="shell">
+      <section id="workspace">
+        <div class="row bar">
+          <h1>New video</h1>
+          <button class="text" id="settingsBtn" data-icon="settings">Settings</button>
+        </div>
+        <div id="drop">
+          <output id="clock" aria-live="off">00:00</output>
+          <canvas id="wave" aria-hidden="true"></canvas>
+          <div class="controls">
+            <button id="record" class="btn primary">
+              <span class="rec"></span><span id="recLabel">Record</span>
+            </button>
+            <button id="upload" class="btn" data-icon="upload">Upload audio</button>
+            <input
+              type="file"
+              id="files"
+              accept="audio/*,.wav,.m4a,.mp3,.ogg,.webm,.flac,.aac,.opus"
+              multiple
+              hidden
+            />
+          </div>
+          <small id="hint">Or drop one or more recordings here</small>
+        </div>
+        <div id="configLine"></div>
+        <div id="queue">
+          <div class="row">
+            <h2>Production queue</h2>
+            <a id="exportAll" href="/api/all" data-icon="download" download hidden>Export all</a>
+          </div>
+          <div class="row" id="empty">
+            <div>
+              <p>No recordings yet</p>
+              <small>Try the studio with a sample narration.</small>
+            </div>
+            <button class="btn" id="demo" data-icon="play">Try sample</button>
+          </div>
+          <div id="pending"></div>
+          <button class="btn dark" id="send" hidden>Generate video</button>
+          <div id="previous"></div>
+        </div>
+      </section>
+      <section id="assets" hidden>
+        <div class="row bar">
+          <h1>Assets</h1>
+          <button class="text" id="reset" data-icon="reset">Reset choices</button>
+        </div>
+        <div class="fieldBox">
+          <div class="fields">
+            <label class="wide">Character<select id="character"></select></label>
+            <label>Background<select id="place"></select></label>
+            <label>Animation<select id="action"></select></label>
+            <p class="sub wide">
+              Auto matches each scene to the narration. Choose a specific background or action to use it
+              throughout your next video.
+            </p>
+            <label class="wide">Soundtrack<select id="music"></select></label>
+          </div>
+          <button class="btn dark" id="saveAssets">Use these assets</button>
+        </div>
+        <h3>Add to your library</h3>
+        <p class="sub assetHelp">
+          Use vertical JPG or PNG backgrounds and MP3 or WAV tracks you have permission to use.
+        </p>
+        <div class="row" style="justify-content: flex-start; flex-wrap: wrap">
+          <button class="btn" data-icon="image" id="importBg">Add background</button>
+          <button class="btn" data-icon="music" id="importMusic">Add music</button>
+          <input type="file" id="backgroundFile" accept="image/png,image/jpeg" hidden />
+          <input type="file" id="musicFile" accept=".wav,.mp3" hidden />
+        </div>
+      </section>
+      <aside id="preview">
+        <div class="row bar">
+          <h2>Preview</h2>
+          <span id="previewLabel"></span>
+        </div>
+        <div class="screen">
+          <img alt="Character and background preview" id="poster" />
+          <div id="posterError" hidden>Preview unavailable</div>
+          <video controls playsinline preload="metadata" id="player" hidden></video>
+          <div id="overlay" hidden><span></span><progress max="100" value="0"></progress></div>
+        </div>
+        <section id="finished" hidden>
+          <div id="downloads">
+            <a class="btn dark" id="mp4" data-icon="download" download>Save MP4</a
+            ><a class="btn" id="package" data-icon="zip" download>Export ZIP</a>
+          </div>
+          <div id="stats"></div>
+          <details>
+            <summary>Publishing info</summary>
+            <p id="publishCopy"></p>
+            <button class="btn" id="copy" data-icon="copy">Copy details</button>
+          </details>
+          <details>
+            <summary id="sceneLabel">Scenes</summary>
+            <p class="sub" style="margin-bottom: 16px">
+              Select a line to watch it. Adjust its setting or gesture, then use the refresh button to
+              regenerate that scene.
+            </p>
+            <div id="scenes"></div>
+          </details>
+        </section>
+      </aside>
+    </main>
+    <dialog id="settings" aria-labelledby="settingsTitle">
+      <form method="dialog" id="settingsForm">
+        <div class="row">
+          <h2 id="settingsTitle">Video settings</h2>
+          <button class="icon" id="close" type="button" data-icon="x" aria-label="Cancel"></button>
+        </div>
+        <div class="fields">
+          <label
+            >Resolution<select id="width">
+              <option value="1080">1080 × 1920</option>
+              <option value="720">720 × 1280</option>
+              <option value="540">540 × 960</option>
+            </select></label
+          >
+          <label
+            >Duration<select id="limit">
+              <option value="0">Full recording</option>
+              <option value="30">First 30 seconds</option>
+              <option value="60">First 60 seconds</option>
+              <option value="90">First 90 seconds</option>
+            </select></label
+          >
+          <label
+            >Subtitles<select id="captions">
+              <option value="highlight">Highlight words</option>
+              <option value="plain">Plain</option>
+              <option value="off">Off</option>
+            </select></label
+          >
+          <label
+            >Transcription<select id="model">
+              <option value="base.en">Base · English</option>
+              <option value="tiny.en">Tiny · English</option>
+              <option value="small">Small · Multilingual</option>
+            </select></label
+          >
+          <label class="wide"
+            >Motion intensity <output id="power"></output
+            ><input id="intensity" type="range" min="0" max="1.5" step=".1"
+          /></label>
+          <label class="wide"><input id="sfx" type="checkbox" />Sound effects</label>
+          <p class="sub wide">
+            The first use of a transcription model may require a download. These choices apply to new
+            recordings.
+          </p>
+        </div>
+        <div class="row end">
+          <button id="defaults" class="text" type="button">Restore defaults</button
+          ><button class="btn dark">Save settings</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="alert" class="row" role="status" hidden>
+      <span></span><button class="icon" data-icon="x" aria-label="Dismiss"></button>
+    </div>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const paths = {
+        settings:
+          "M3 6h4m4 0h10M3 18h10m4 0h4M11 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
+        upload: "M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4",
+        download: "M12 3v13m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4",
+        play: "M6 4l13 8-13 8Z",
+        x: "M6 6l12 12M6 18 18 6",
+        wave: "M3 10v4m4-8v12m5-15v18m5-13v8m4-6v4",
+        reset: "M3.5 4v6h6M4 10a8.5 8.5 0 1 1 1 7",
+        image: "M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M16 8h.1",
+        music: "M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3h3m11 1a3 3 0 1 1-3-3h3",
+        zip: "M4 2h11l5 5v15H4ZM15 2v5h5M10 3h1m0 3h1m-2 3h1m0 3h1m-2 3h2v3h-2Z",
+        copy: "M8 8h13v13H8zM4 16H3V3h13v1",
+        clip: "M3 5h18v14H3zM3 10h18M7 5l3 5m3-5 3 5",
+        warn: "M12 3 2 20h20ZM12 9v4m0 3v.2",
+      };
+      function icon(type) {
+        return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="' + paths[type] + '"/></svg>';
+      }
+      document
+        .querySelectorAll("[data-icon]")
+        .forEach((b) => b.insertAdjacentHTML("afterbegin", icon(b.dataset.icon)));
+      function make(tag, cls = "", text = "") {
+        const n = document.createElement(tag);
+        n.className = cls;
+        n.textContent = text;
+        return n;
+      }
+      function tool(type, label, fn) {
+        const b = make("button", "icon");
+        b.title = label;
+        b.setAttribute("aria-label", label);
+        b.innerHTML = icon(type);
+        b.onclick = fn;
+        return b;
+      }
+      const time = (s) =>
+        [Math.floor(s / 60), Math.floor(s % 60)].map((n) => String(n).padStart(2, "0")).join(":");
+      const encode = encodeURIComponent;
+      const defaults = {
+        width: 1080,
+        limit: 0,
+        intensity: 1,
+        captions: "highlight",
+        model: "base.en",
+        sfx: true,
+        character: "Stevan",
+        place: "auto",
+        action: "auto",
+        music: "off",
+      };
+      let options = { ...defaults };
+      try {
+        Object.assign(options, JSON.parse(localStorage.getItem("studio-settings")));
+      } catch {}
+      let catalog = { characters: ["Stevan"], places: ["cafe"], actions: ["explain"], music: [], jobs: [] },
+        connected = false;
+      let pending = [],
+        selected = null,
+        assetView = false,
+        busy = false,
+        recording = false,
+        waitingForMic = false;
+      let lastAlert;
+      function notify(message, delay = 7000) {
+        $("alert").firstElementChild.textContent = message;
+        $("alert").hidden = false;
+        clearTimeout(lastAlert);
+        if (delay) lastAlert = setTimeout(() => ($("alert").hidden = true), delay);
+      }
+      $("alert").lastElementChild.onclick = () => ($("alert").hidden = true);
+      function persist() {
+        try {
+          localStorage.setItem("studio-settings", JSON.stringify(options));
+        } catch {
+          notify("Settings apply to this session only.");
+        }
+        $("configLine").replaceChildren(
+          ...[
+            options.width + " × " + Math.round((options.width * 16) / 9),
+            "30 fps",
+            { highlight: "Highlighted subtitles", plain: "Plain subtitles", off: "Subtitles off" }[
+              options.captions
+            ],
+          ].map((t) => make("span", "", t)),
+        );
+      }
+      function showSettings(o) {
+        for (const key of ["width", "limit", "captions", "model", "intensity"]) $(key).value = o[key];
+        $("sfx").checked = o.sfx;
+        $("intensity").oninput();
+      }
+      $("intensity").oninput = () =>
+        ($("power").textContent = " · " + Math.round($("intensity").value * 100) + "%");
+      $("settingsBtn").onclick = () => {
+        showSettings(options);
+        $("settings").showModal();
+      };
+      $("defaults").onclick = () => showSettings(defaults);
+      $("close").onclick = () => $("settings").close();
+      $("settingsForm").onsubmit = () => {
+        for (const key of ["width", "limit", "intensity"]) options[key] = Number($(key).value);
+        for (const key of ["captions", "model"]) options[key] = $(key).value;
+        options.sfx = $("sfx").checked;
+        persist();
+      };
+      function fill(select, values, current) {
+        select.replaceChildren(
+          ...Array.from(
+            new Set(values),
+            (v) =>
+              new Option(
+                v.replace(/_/g, " ").replace(/^./, (s) => s.toUpperCase()),
+                v,
+              ),
+          ),
+        );
+        if (values.includes(current)) select.value = current;
+      }
+      function assetChoices(o) {
+        fill($("character"), catalog.characters, o.character);
+        fill($("place"), ["auto", ...catalog.places], o.place);
+        fill($("action"), ["auto", ...catalog.actions], o.action);
+        fill($("music"), ["off", ...catalog.music], o.music);
+      }
+      const assetKeys = ["character", "place", "action", "music"];
+      function readAssets() {
+        return Object.fromEntries(assetKeys.map((k) => [k, $(k).value]));
+      }
+      function openAssets(active) {
+        if (recording || waitingForMic) {
+          notify("Finish recording before opening Assets.");
+          return;
+        }
+        if (active === assetView) return;
+        assetView = active;
+        $("workspace").hidden = active;
+        $("assets").hidden = !active;
+        $("studioTab").setAttribute("aria-pressed", !active);
+        $("assetsTab").setAttribute("aria-pressed", active);
+        if (active) assetChoices(options);
+        preview();
+        if (!active) draw();
+      }
+      $("assetsTab").onclick = () => openAssets(true);
+      $("studioTab").onclick = () => openAssets(false);
+      $("reset").onclick = () => {
+        assetChoices(defaults);
+        preview();
+      };
+      $("saveAssets").onclick = () => {
+        Object.assign(options, readAssets());
+        persist();
+        selected = false;
+        openAssets(false);
+        refreshRows();
+        notify("Asset choices saved for new videos.", 3200);
+      };
+      assetKeys.forEach((k) => ($(k).onchange = () => preview()));
+      async function post(path, body, headers) {
+        const res = await fetch("/api/" + path, { method: "POST", body, headers });
+        let result = {};
+        try {
+          result = await res.json();
+        } catch {
+          throw Error("Unexpected response from the studio. Check the queue before trying again.");
+        }
+        if (!res.ok)
+          throw Error(
+            typeof result.detail === "string"
+              ? result.detail
+              : "Request failed (" + res.status + "). Please check the input.",
+          );
+        return result;
+      }
+      for (const [button, input, kind, key] of [
+        ["importBg", "backgroundFile", "backgrounds", "place"],
+        ["importMusic", "musicFile", "music", "music"],
+      ]) {
+        $(button).onclick = () => $(input).click();
+        $(input).onchange = async () => {
+          const file = $(input).files[0];
+          if (!file) return;
+          const data = new FormData();
+          data.append("file", file);
+          $(button).disabled = true;
+          try {
+            const result = await post("asset/" + kind, data);
+            await poll();
+            assetChoices({ ...readAssets(), [key]: result.id });
+            preview();
+            notify("Added to your library. Save your choices to use it.", 4000);
+          } catch (e) {
+            notify(e.message, 0);
+          } finally {
+            $(button).disabled = false;
+            $(input).value = "";
+          }
+        };
+      }
+      // The idle waveform is a visual placeholder. Recording uses the microphone's RMS history.
+      let recorder,
+        stream,
+        start,
+        context,
+        analyser,
+        meter,
+        frame,
+        history = [],
+        lastSample = 0;
+      function draw(now = 0) {
+        const el = $("wave"),
+          w = el.clientWidth,
+          h = el.clientHeight;
+        if (!w) return;
+        const ratio = Math.min(devicePixelRatio || 1, 2);
+        if (el.width !== Math.round(w * ratio) || el.height !== Math.round(h * ratio)) {
+          el.width = Math.round(w * ratio);
+          el.height = Math.round(h * ratio);
+        }
+        const c = el.getContext("2d");
+        c.setTransform(ratio, 0, 0, ratio, 0, 0);
+        c.clearRect(0, 0, w, h);
+        const n = Math.floor(w / 5.8 / 2) * 2;
+        if (recording && analyser && now - lastSample > 42) {
+          analyser.getByteTimeDomainData(meter);
+          let sum = 0;
+          for (const sample of meter) sum += (sample - 128) ** 2;
+          history.push(Math.min(1, Math.sqrt(sum / meter.length) / 22));
+          if (history.length > 260) history.shift();
+          lastSample = now;
+        }
+        c.lineCap = "round";
+        c.lineWidth = 3.1;
+        for (let i = 0; i <= n; i++) {
+          const x = ((i + 0.5) * w) / (n + 1),
+            t = i / n;
+          const bell = (mid, size) => Math.exp(-(((t - mid) / size) ** 2));
+          const contour =
+            bell(0.11, 0.036) * 0.22 +
+            bell(0.215, 0.051) * 0.76 +
+            bell(0.336, 0.048) * 0.56 +
+            bell(0.448, 0.022) * 0.22 +
+            bell(0.552, 0.036) * 0.53 +
+            bell(0.662, 0.06) * 0.94 +
+            bell(0.791, 0.028) * 0.36 +
+            bell(0.88, 0.034) * 0.17;
+          const v = recording
+            ? history[history.length - n + i - 1] || 0
+            : contour * (0.65 + 0.21 * Math.cos(i * 2.49) + 0.14 * Math.sin(i * 1.77));
+          const amp = 1 + v * (h * 0.46 - 1);
+          c.strokeStyle = recording ? "#cf401e" : i < n / 2 ? "#3b3b35" : "#bfbfb5";
+          c.beginPath();
+          c.moveTo(x, h / 2 - amp);
+          c.lineTo(x, h / 2 + amp);
+          c.stroke();
+        }
+        if (!recording) {
+          c.strokeStyle = "#cf401e";
+          c.lineWidth = 2;
+          c.beginPath();
+          c.moveTo(w / 2, 6);
+          c.lineTo(w / 2, h - 5);
+          c.stroke();
+          c.fillStyle = c.strokeStyle;
+          c.beginPath();
+          c.arc(w / 2, 6, 4, 0, Math.PI * 2);
+          c.fill();
+        } else {
+          $("clock").textContent = time((performance.now() - start) / 1000);
+          frame = requestAnimationFrame(draw);
+        }
+      }
+      new ResizeObserver(() => {
+        if (!recording) draw();
+      }).observe($("wave"));
+      function recEnd() {
+        recording = false;
+        waitingForMic = false;
+        cancelAnimationFrame(frame);
+        stream?.getTracks().forEach((track) => track.stop());
+        stream = null;
+        if (context) context.close().catch(() => {});
+        context = null;
+        analyser = null;
+        $("drop").classList.remove("live");
+        $("recLabel").textContent = "Record";
+        $("clock").textContent = "00:00";
+        $("hint").textContent = "Or drop one or more recordings here";
+        draw();
+        controls();
+      }
+      $("record").onclick = async () => {
+        if (recording) {
+          if (recorder.state === "recording") {
+            recorder.stop();
+            $("record").disabled = true;
+          }
+          return;
+        }
+        if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+          notify("Open the studio in Edge or Chrome on localhost to record. You can still upload audio.", 0);
+          return;
+        }
+        document.querySelectorAll("video,audio").forEach((el) => el.pause());
+        waitingForMic = true;
+        controls();
+        $("hint").textContent = "Allow microphone access in your browser";
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              channelCount: 1,
+              autoGainControl: false,
+              echoCancellation: false,
+              noiseSuppression: false,
+            },
+          });
+          const chunks = [];
+          recorder = new MediaRecorder(stream);
+          recorder.ondataavailable = (e) => {
+            if (e.data.size) chunks.push(e.data);
+          };
+          recorder.onstop = () => {
+            const type = recorder.mimeType || "audio/webm",
+              ext = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
+            const name =
+              "Voice " +
+              new Date().toLocaleTimeString("en-GB", { hour12: false }).replaceAll(":", "-") +
+              "." +
+              ext;
+            recEnd();
+            if (chunks.length) add([new File(chunks, name, { type })]);
+            else notify("No sound was captured. Check your microphone and try again.");
+          };
+          recorder.onerror = () => {
+            notify("The microphone stopped. Check your recording before generating.");
+            recEnd();
+          };
+          try {
+            context = new AudioContext();
+            analyser = context.createAnalyser();
+            analyser.fftSize = 2048;
+            context.createMediaStreamSource(stream).connect(analyser);
+            meter = new Uint8Array(analyser.fftSize);
+          } catch {
+            analyser = null;
+          }
+          recorder.start(1000);
+          start = performance.now();
+          recording = true;
+          waitingForMic = false;
+          history = [];
+          $("drop").classList.add("live");
+          $("recLabel").textContent = "Stop";
+          $("hint").textContent = "Recording locally · Stop to add this take to the queue";
+          controls();
+          draw();
+        } catch (e) {
+          recEnd();
+          notify(
+            e.name === "NotAllowedError"
+              ? "Allow microphone access in your browser, or upload a recording."
+              : "Could not record. " + e.message,
+            0,
+          );
+        }
+      };
+      window.addEventListener("beforeunload", (e) => {
+        if (recording || pending.length || busy) {
+          e.preventDefault();
+          e.returnValue = true;
+        }
+      });
+      function controls() {
+        const waiting = recording || waitingForMic || busy;
+        $("record").disabled = waitingForMic || busy;
+        $("upload").disabled = waiting;
+        $("demo").disabled = waiting || !connected;
+        $("send").disabled = waiting || !connected;
+        $("send").hidden = !pending.length;
+        $("send").textContent = busy
+          ? "Submitting…"
+          : "Generate " + (pending.length > 1 ? pending.length + " videos" : "video");
+        $("empty").hidden = !!(pending.length || catalog.jobs.length);
+        $("exportAll").hidden = !catalog.jobs.some((j) => j.status === "done");
+        $("pending")
+          .querySelectorAll("button")
+          .forEach((b) => (b.disabled = busy));
+      }
+      function add(files) {
+        if (recording || busy || waitingForMic) {
+          notify("Please finish the current take or upload first.");
+          return;
+        }
+        for (const file of files) {
+          if (pending.length === 32) {
+            notify("The queue takes 32 files per batch. Generate these first, then add another batch.", 0);
+            break;
+          }
+          if (file.size > 100 * 1024 * 1024) {
+            notify(file.name + " exceeds 100 MiB and was skipped.", 0);
+            continue;
+          }
+          if (!file.size || !/^.+\.(m4a|mp3|aac|webm|opus|ogg|flac|wav)$/i.test(file.name)) {
+            notify("Skipped a file with missing or unsupported audio.");
+            continue;
+          }
+          pending.push(file);
+          const row = make("div", "item"),
+            select = make("button", "select"),
+            tile = make("span", "tile"),
+            body = make("span", "details");
+          const audio = make("audio");
+          audio.hidden = true;
+          audio.controls = true;
+          audio.preload = "none";
+          audio.src = URL.createObjectURL(file);
+          tile.innerHTML = icon("play");
+          body.append(
+            make("span", "name", file.name),
+            make("small", "", Math.max(1, Math.round(file.size / 1024)) + " KB · Ready to generate"),
+          );
+          select.append(tile, body);
+          select.title = "Listen to recording";
+          select.onclick = () => {
+            audio.hidden = !audio.hidden;
+            if (audio.hidden) audio.pause();
+            else
+              audio.play().catch(() => notify("Browser preview unavailable. You can still generate a video."));
+          };
+          row.append(
+            select,
+            tool("x", "Remove " + file.name, () => {
+              audio.pause();
+              URL.revokeObjectURL(audio.src);
+              pending.splice(pending.indexOf(file), 1);
+              row.remove();
+              controls();
+            }),
+            audio,
+          );
+          $("pending").append(row);
+        }
+        controls();
+      }
+      $("upload").onclick = () => $("files").click();
+      $("files").onchange = (e) => {
+        add(e.target.files);
+        e.target.value = "";
+      };
+      for (const type of ["dragover", "drop"]) window.addEventListener(type, (e) => e.preventDefault());
+      $("drop").ondragover = (e) => {
+        e.preventDefault();
+        $("drop").classList.add("drag");
+      };
+      $("drop").ondragleave = (e) => {
+        if (!$("drop").contains(e.relatedTarget)) $("drop").classList.remove("drag");
+      };
+      $("drop").ondrop = (e) => {
+        $("drop").classList.remove("drag");
+        add(e.dataTransfer.files);
+      };
+      async function queue(path, body, headers, prior) {
+        if (busy) return;
+        busy = true;
+        controls();
+        try {
+          const result = await post(path, body, headers);
+          if (path === "generate") {
+            $("pending")
+              .querySelectorAll("audio")
+              .forEach((a) => {
+                a.pause();
+                URL.revokeObjectURL(a.src);
+              });
+            $("pending").replaceChildren();
+            pending = [];
+          }
+          selected = result.id || prior || null;
+          displayKey = "";
+          await poll();
+        } catch (e) {
+          notify(e.message, 0);
+        } finally {
+          busy = false;
+          controls();
+        }
+      }
+      $("demo").onclick = () => queue("demo");
+      $("send").onclick = () => {
+        if (pending.reduce((size, file) => size + file.size, 0) > 511 * 1024 * 1024) {
+          notify("Keep each batch below 512 MiB. Remove some recordings and generate in smaller batches.", 0);
+          return;
+        }
+        const data = new FormData();
+        pending.forEach((f) => data.append("files", f));
+        data.append("settings", JSON.stringify(options));
+        queue("generate", data);
+      };
+      let displayKey = "",
+        rowKey = "";
+      const itemTitle = (j) => j.name || "Recording";
+      function refreshRows() {
+        const key = JSON.stringify([
+          selected,
+          catalog.jobs.map(({ id, name, progress, status, stage, error, seconds }) => [
+            id,
+            name,
+            progress,
+            status,
+            stage,
+            error,
+            seconds,
+          ]),
+        ]);
+        if (key === rowKey) return;
+        rowKey = key;
+        // The oldest queued item renders first. Keep active work above past exports.
+        const active = catalog.jobs.filter((j) => ["queued", "running"].includes(j.status)).reverse();
+        const past = catalog.jobs.filter((j) => !["queued", "running"].includes(j.status));
+        const rows = [...active, ...past].map((j) => {
+          const done = j.status === "done",
+            failed = j.status === "error",
+            row = make("div", "item" + (selected === j.id ? " selected" : ""));
+          const b = make("button", "select"),
+            tile = make("span", "tile"),
+            body = make("span", "details");
+          tile.innerHTML = icon(done ? "clip" : failed ? "warn" : "wave");
+          const state = done
+            ? "Ready" + (j.seconds ? " · " + time(j.seconds) : "")
+            : failed
+              ? j.error || "Could not generate video"
+              : (j.stage || j.status) + " · " + Math.floor(j.progress || 0) + "%";
+          body.append(
+            make("span", "name", itemTitle(j)),
+            make("small", failed ? "problem" : done ? "ready" : "", state),
+          );
+          b.title = itemTitle(j);
+          b.append(tile, body);
+          row.append(b);
+          b.onclick = () => {
+            selected = j.id;
+            refreshRows();
+            preview();
+            if (matchMedia("(max-width:760px)").matches)
+              $("preview").scrollIntoView({ behavior: "smooth", block: "start" });
+          };
+          if (done) {
+            const a = make("a", "icon");
+            a.title = "Download MP4";
+            a.setAttribute("aria-label", "Download " + itemTitle(j));
+            a.href = "/api/video/" + encode(j.id);
+            a.download = itemTitle(j).replace(/\.[^.]+$/, "") + ".mp4";
+            a.innerHTML = icon("download");
+            row.append(a);
+          } else if (failed) {
+            const retry = make("button", "text", "Retry");
+            retry.onclick = () => queue("retry/" + encode(j.id), undefined, undefined, j.id);
+            row.append(retry);
+          } else {
+            const bar = make("progress");
+            bar.max = 100;
+            bar.value = j.progress || 0;
+            bar.setAttribute("aria-label", state);
+            row.append(bar);
+          }
+          return row;
+        });
+        $("previous").replaceChildren(...rows);
+      }
+      function buildScene(scene, index, id) {
+        const row = make("div", "scene"),
+          jump = make("button", "text"),
+          inputs = make("div", "row");
+        jump.append(
+          make("span", "time", time(scene.start)),
+          make("span", "", scene.text || scene.mood || scene.action),
+        );
+        jump.onclick = () => {
+          $("player").currentTime = scene.start;
+          $("player")
+            .play()
+            .catch(() => notify("Use the player controls to watch this scene."));
+        };
+        const bg = make("select"),
+          act = make("select");
+        bg.setAttribute("aria-label", "Scene " + (index + 1) + " background");
+        act.setAttribute("aria-label", "Scene " + (index + 1) + " animation");
+        fill(bg, ["auto", ...catalog.places], scene.place);
+        fill(act, ["auto", ...catalog.actions], scene.action);
+        const regenerate = tool("reset", "Regenerate scene " + (index + 1), () => {
+          $("player").pause();
+          const same = bg.value === scene.place && act.value === scene.action;
+          queue(
+            "scene/" + encode(id) + "/" + index,
+            JSON.stringify({ place: bg.value, action: same ? "auto" : act.value }),
+            { "Content-Type": "application/json" },
+            id,
+          );
+        });
+        inputs.append(bg, act, regenerate);
+        row.append(jump, inputs);
+        return row;
+      }
+      function showFinished(j) {
+        const id = encode(j.id);
+        $("player").src = "/api/video/" + id + "?v=" + Date.now();
+        $("mp4").href = "/api/video/" + id;
+        $("mp4").download = itemTitle(j).replace(/\.[^.]+$/, "") + ".mp4";
+        $("package").href = "/api/export/" + id;
+        $("stats").textContent = [
+          j.seconds && time(j.seconds),
+          j.model,
+          j.lips,
+          j.elapsed && "Rendered in " + time(j.elapsed),
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        const p = j.publish || {},
+          tags = Array.isArray(p.hashtags)
+            ? p.hashtags.map((t) => (t.startsWith("#") ? t : "#" + t)).join(" ")
+            : p.hashtags;
+        $("publishCopy").textContent = [p.title, p.description, tags].filter(Boolean).join("\n\n");
+        $("sceneLabel").textContent = "Scenes (" + (j.scenes || []).length + ")";
+        $("scenes").replaceChildren(...(j.scenes || []).map((s, i) => buildScene(s, i, j.id)));
+      }
+      $("copy").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText($("publishCopy").textContent);
+          notify("Publishing details copied.", 2500);
+        } catch {
+          const r = document.createRange();
+          r.selectNodeContents($("publishCopy"));
+          getSelection().removeAllRanges();
+          getSelection().addRange(r);
+          notify("Press Ctrl+C to copy the selected details.");
+        }
+      };
+      $("poster").onload = () => ($("posterError").hidden = true);
+      $("poster").onerror = () => ($("posterError").hidden = false);
+      function preview() {
+        const j = assetView ? null : catalog.jobs.find((x) => x.id === selected),
+          o = assetView ? readAssets() : options;
+        const art = [
+          o.character,
+          o.place === "auto" ? catalog.places[0] : o.place,
+          o.action === "auto" ? catalog.actions[0] : o.action,
+        ];
+        const done = j?.status === "done",
+          key = JSON.stringify([j?.id, j?.status, done ? null : art]);
+        if (key !== displayKey) {
+          displayKey = key;
+          $("previewLabel").textContent = j ? itemTitle(j) : art[0] + " · " + art[1].replace(/_/g, " ");
+          $("finished").hidden = !done;
+          $("player").hidden = !done;
+          $("poster").hidden = done;
+          $("posterError").hidden = true;
+          $("overlay").hidden = !j || done;
+          if (done) showFinished(j);
+          else {
+            $("player").pause();
+            $("player").removeAttribute("src");
+            $("player").load();
+            $("poster").src = "/api/art/" + art.map(encode).join("/");
+          }
+        }
+        if (j && !done) {
+          const failed = j.status === "error";
+          $("overlay").firstElementChild.textContent = failed
+            ? "Render failed. See the queue to retry."
+            : (j.stage || j.status) + " · " + Math.floor(j.progress || 0) + "%";
+          $("overlay").lastElementChild.hidden = failed;
+          $("overlay").lastElementChild.value = j.progress || 0;
+        }
+      }
+      let requestId = 0;
+      async function poll() {
+        const req = ++requestId;
+        try {
+          const response = await fetch("/api/state", { cache: "no-store", signal: AbortSignal.timeout(12000) });
+          if (!response.ok) throw Error("Studio unavailable");
+          const state = await response.json();
+          if (req !== requestId) return;
+          catalog = state;
+          if (!connected) {
+            connected = true;
+            $("connection").classList.remove("warn");
+            $("connection").textContent = "Local workspace";
+            const current = assetView ? readAssets() : options;
+            assetChoices(options);
+            Object.assign(options, readAssets());
+            if (assetView) assetChoices(current);
+            persist();
+          }
+          if (selected !== false && !catalog.jobs.some((j) => j.id === selected))
+            selected = catalog.jobs[0]?.id ?? null;
+          controls();
+          refreshRows();
+          preview();
+        } catch (err) {
+          if (req !== requestId) return;
+          connected = false;
+          $("connection").textContent = "Reconnecting…";
+          $("connection").classList.add("warn");
+          controls();
+          console.error(err);
+        }
+      }
+      async function cycle() {
+        await poll();
+        setTimeout(cycle, catalog.jobs.some((j) => ["queued", "running"].includes(j.status)) ? 1300 : 4500);
+      }
+      assetChoices(options);
+      persist();
+      controls();
+      cycle();
+    </script>
+  </body>
+</html>

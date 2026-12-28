@@ -28,7 +28,7 @@
 
 ## Updating with GitHub Desktop
 
-Once the private repository is available, clone it into its own folder. Use **Fetch origin**, then **Pull origin** when updates are available. Launch from the clone. Updates to the launcher's Python code or package list cause dependency checks to run again. Before any commit, inspect the changed files and leave recordings, exports, virtual environments, external tools and secrets out of Git.
+Clone [bajski02/Studio-](https://github.com/bajski02/Studio-) into its own folder. The repository is public. Use **Fetch origin**, then **Pull origin** when updates are available. Launch from the clone. Updates to the launcher's Python code or package list cause dependency checks to run again. Before any commit, inspect the changed files and leave recordings, exports, virtual environments, external tools and secrets out of Git.
 
 ## Verification scope
 

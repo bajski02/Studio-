@@ -1,4 +1,5 @@
 """Short, phrase-aware captions with matching SRT and burned-in timings."""
+
 from bisect import bisect_right
 from functools import lru_cache
 from operator import itemgetter
@@ -24,12 +25,12 @@ def group(words: list[dict]) -> list[dict]:
                 break
             punct = words[j - 1]["text"].rstrip("\"'”’)")
             gap = words[j]["start"] - words[j - 1]["end"] if j < n else 0
-            penalty = 1 + (j - i - 4) ** 2 * .24 + max(0, length - 23) * .15
-            if punct.endswith((",", ":", ";")) or gap >= .18:
-                penalty -= .95
+            penalty = 1 + (j - i - 4) ** 2 * 0.24 + max(0, length - 23) * 0.15
+            if punct.endswith((",", ":", ";")) or gap >= 0.18:
+                penalty -= 0.95
             if penalty + cost[j] < cost[i]:
                 cost[i], stops[i] = penalty + cost[j], j
-            if punct.endswith((".", "!", "?")) or gap >= .45:
+            if punct.endswith((".", "!", "?")) or gap >= 0.45:
                 break
 
     result = []
@@ -40,9 +41,15 @@ def group(words: list[dict]) -> list[dict]:
         start = chunk[0]["start"]
         end = chunk[-1]["end"]
         if j < n:
-            end = min(end + .10, words[j]["start"])
-        result.append({"start": start, "end": max(start + .001, end), "words": chunk,
-                       "text": " ".join(w["text"] for w in chunk)})
+            end = min(end + 0.10, words[j]["start"])
+        result.append(
+            {
+                "start": start,
+                "end": max(start + 0.001, end),
+                "words": chunk,
+                "text": " ".join(w["text"] for w in chunk),
+            }
+        )
         i = j
     return result
 
@@ -54,8 +61,10 @@ def _stamp(seconds):
 
 
 def save_srt(groups, path):
-    cues = (f"{i}\n{_stamp(g['start'])} --> {_stamp(g['end'])}\n{g['text']}\n"
-            for i, g in enumerate(groups, 1))
+    cues = (
+        f"{i}\n{_stamp(g['start'])} --> {_stamp(g['end'])}\n{g['text']}\n"
+        for i, g in enumerate(groups, 1)
+    )
     Path(path).write_text("\n".join(cues), encoding="utf-8")
 
 
@@ -67,10 +76,10 @@ def _font(size):
 @lru_cache(maxsize=32)
 def _card(width, tokens, active):
     """Rasterize once for each highlight change, never per frame."""
-    limit = int(.78 * width)
-    pad = max(3, round(.028 * width))
+    limit = int(0.78 * width)
+    pad = max(3, round(0.028 * width))
     inner = limit - 2 * pad
-    size = round(width * .058)
+    size = round(width * 0.058)
     while True:
         face = _font(max(1, size))
         space = face.getlength(" ")
@@ -92,13 +101,14 @@ def _card(width, tokens, active):
     h = line_height * len(lines) + pad
     card = Image.new("RGBA", (w, h))
     painter = ImageDraw.Draw(card)
-    painter.rounded_rectangle((0, 0, w - 1, h - 1), radius=round(.022 * width), fill=INK)
+    painter.rounded_rectangle((0, 0, w - 1, h - 1), radius=round(0.022 * width), fill=INK)
     for index, (a, b) in enumerate(lines):
         x = (w - lengths[index]) / 2
         y = pad // 2 + asc + index * line_height
         for k in range(a, b):
-            painter.text((round(x), y), tokens[k], font=face, anchor="ls",
-                         fill=GOLD if k == active else CREAM)
+            painter.text(
+                (round(x), y), tokens[k], font=face, anchor="ls", fill=GOLD if k == active else CREAM
+            )
             x += advances[k]
     return card
 
@@ -110,8 +120,9 @@ def draw(image, groups, time_seconds, style="highlight"):
     if i < 0 or time_seconds >= groups[i]["end"]:
         return
     words = groups[i]["words"]
-    active = (bisect_right(words, time_seconds, key=itemgetter("start")) - 1
-              if style == "highlight" else -1)
+    active = (
+        bisect_right(words, time_seconds, key=itemgetter("start")) - 1 if style == "highlight" else -1
+    )
     card = _card(image.width, tuple(w["text"] for w in words), active)
-    xy = ((image.width - card.width) // 2, round(image.height * .70) - card.height // 2)
+    xy = ((image.width - card.width) // 2, round(image.height * 0.70) - card.height // 2)
     image.paste(card, xy, card)

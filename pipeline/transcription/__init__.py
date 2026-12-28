@@ -1,12 +1,13 @@
 """CPU transcription and mouth timing, always on the cleaned 16 kHz audio."""
-from functools import lru_cache
+
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
-from tempfile import TemporaryDirectory
 import wave
+from functools import lru_cache
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 
@@ -33,23 +34,35 @@ def _recognizer(model):
         # leave a snapshot directory with no weights, so verify the required files.
         try:
             folder = Path(download_model(model, local_files_only=True))
-            if not all((folder / name).is_file() for name in ("model.bin", "config.json", "tokenizer.json")):
+            if not all(
+                (folder / name).is_file() for name in ("model.bin", "config.json", "tokenizer.json")
+            ):
                 raise FileNotFoundError("Incomplete model cache")
         except FileNotFoundError as exc:
             if os.getenv("HF_HUB_OFFLINE", "").lower() in {"1", "yes", "true", "on"}:
                 raise RuntimeError(f"{model} is not installed. Connect once to download it.") from exc
             folder = Path(download_model(model))
-    return WhisperModel(str(folder), device="cpu", compute_type="int8", cpu_threads=3,
-                        num_workers=1, local_files_only=True)
+    return WhisperModel(
+        str(folder),
+        device="cpu",
+        compute_type="int8",
+        cpu_threads=3,
+        num_workers=1,
+        local_files_only=True,
+    )
 
 
 def transcribe(wav: Path, model: str = "base.en") -> list[dict]:
     """Keep original words and punctuation. Model names ending in .en use English."""
     samples = _pcm(wav)
     segments, _ = _recognizer(model).transcribe(
-        samples, language="en" if model.endswith(".en") else None,
-        word_timestamps=True, vad_filter=True, beam_size=3,
+        samples,
+        language="en" if model.endswith(".en") else None,
+        word_timestamps=True,
+        vad_filter=True,
+        beam_size=3,
         condition_on_previous_text=False,
+        temperature=0.0,
     )
     duration = len(samples) / RATE
     words = []
@@ -72,9 +85,9 @@ def _amplitude(wav):
     cues = []
     step = RATE // 15
     for i in range(0, len(samples), step):
-        window = samples[i:i + step]
+        window = samples[i : i + step]
         rms = np.sqrt(np.mean(window * window))
-        value = "XBCD"[int(np.searchsorted([.012, .045, .135], rms))]
+        value = "XBCD"[int(np.searchsorted([0.012, 0.045, 0.135], rms))]
         end = round((i + len(window)) / RATE, 4)
         if cues and cues[-1]["value"] == value:
             cues[-1]["end"] = end

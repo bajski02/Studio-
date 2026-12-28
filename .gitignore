@@ -20,3 +20,4 @@ local/
 .pytest_cache/
 .DS_Store
 Thumbs.db
+!tests/demo.mp3

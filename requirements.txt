@@ -1,0 +1,10 @@
+# Python 3.11 or 3.12 x64. See docs/WINDOWS.md for the other runtime assets.
+Pillow==13.0.0
+numpy==2.3.5
+imageio-ffmpeg==0.6.0
+faster-whisper==1.2.1
+fastapi==0.141.1
+uvicorn==0.52.1
+python-multipart==0.0.32
+aggdraw==1.5.0
+socksio==1.0.0

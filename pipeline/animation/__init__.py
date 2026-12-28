@@ -5,7 +5,11 @@ from functools import lru_cache
 from math import cos, exp, sin
 from pathlib import Path
 
-import aggdraw as ag
+from . import graphite
+try:
+    import aggdraw as ag
+except ImportError:
+    ag = None  # Optional for graphite-only rendering.
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -17,7 +21,9 @@ def data(name):
 
 
 PALETTES = data("characters/palette.json")
+PALETTES["Waist"] = PALETTES["Stevan"]
 ACTIONS = data("animations/actions.json")
+ACTIONS += [a for a in graphite.ACTIONS if a not in ACTIONS]
 MOUTHS = data("mouth_shapes/visemes.json")
 BROWS = data("expressions/brows.json")
 PLACES = ["cafe", "bedroom", "classroom", "airport", "office", "street", "mountains", "car", "japan"]
@@ -41,6 +47,7 @@ def background(place, width):
 
 @lru_cache(maxsize=480)
 def symbol(s):
+    import aggdraw as ag
     return ag.Symbol(s)
 
 
@@ -272,8 +279,13 @@ def frame(scene, t, mouth="X", width=540, character="Stevan", intensity=1):
     step = sin(8 * t)
     shift = round(11 * q * sin(u * 0.65 + v))
     w, h = width, width * 16 // 9
+    if character in graphite.CARRY and place in PLACES:
+        image = Image.new("RGB", (w,h), "#f8ead4")
+        return graphite.composite(image, scene, u, mouth, character, intensity)
     bg = background(place, w)
     image = bg.crop((18 + shift, 18, 18 + shift + w, 18 + h))
+    if character in graphite.CARRY:
+        return graphite.composite(image, scene, u, mouth, character, intensity)
     red, dark, light = PALETTES[character]
     zoom = 0.79 if walk else 0.91 if a == "sit" else 1.02 if prop else 1.19 if v % 2 else 1.36
     if prop and not walk and v % 2:

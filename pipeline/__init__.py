@@ -58,11 +58,16 @@ def run(source, dest, settings, progress=lambda *args: None, edit=None):
             target["action"] = (
                 variants[(variants.index(old) + 1) % len(variants)] if old in variants else "explain"
             )
+    if opts["character"] in ("Stevan", "Waist"):
+        for i, scene in enumerate(scenes):
+            scene["entrance"] = i == 0 or scene["place"] != scenes[i-1]["place"]
+            if scene["action"] not in rendering.animation.graphite.ACTIONS:
+                scene["action"] = "skeptical" if scene["action"] in ("wallet","balance","bill") else "nod"
     groups = subtitles.group(words)
     pieces = []
     for i, scene in enumerate(scenes):
         part = dest / f"piece{i:04}.mp4"
-        if edit is None or i == edit[0] or not part.is_file():
+        if edit is None or i in (edit[0], edit[0]+1) or not part.is_file():
 
             def update(frac):
                 pct = 26 + 66 * ((i + frac) / len(scenes) if edit is None else frac)

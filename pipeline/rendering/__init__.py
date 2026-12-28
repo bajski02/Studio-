@@ -94,6 +94,7 @@ def render_segment(path, scene, cues, groups, opts, update):
                 img = pose.copy()
                 if (
                     scene["start"] > 0
+                    and opts["character"] not in animation.graphite.CARRY
                     and i - first < 4
                     and opts["intensity"] > 0.1
                     and scene["variant"] % 3 == 0

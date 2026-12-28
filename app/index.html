@@ -1102,9 +1102,10 @@
         if (values.includes(current)) select.value = current;
       }
       function assetChoices(o) {
+        const graphite = ["Stevan","Waist"].includes(o.character);
         fill($("character"), catalog.characters, o.character);
-        fill($("place"), ["auto", ...catalog.places], o.place);
-        fill($("action"), ["auto", ...catalog.actions], o.action);
+        fill($("place"), ["auto", ...(graphite ? catalog.photos || [] : catalog.places)], o.place);
+        fill($("action"), ["auto", ...(graphite ? catalog.graphiteActions || [] : catalog.actions)], o.action);
         fill($("music"), ["off", ...catalog.music], o.music);
       }
       const assetKeys = ["character", "place", "action", "music"];
@@ -1140,7 +1141,7 @@
         refreshRows();
         notify("Asset choices saved for new videos.", 3200);
       };
-      assetKeys.forEach((k) => ($(k).onchange = () => preview()));
+      assetKeys.forEach((k) => ($(k).onchange = () => { if (k === "character") assetChoices(readAssets()); preview(); }));
       async function post(path, body, headers) {
         const res = await fetch("/api/" + path, { method: "POST", body, headers });
         let result = {};

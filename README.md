@@ -1,3 +1,5 @@
+**Current character direction** · See [graphite production notes](AGENTS.md) and [motion preview](docs/graphite.webp). Stevan and Waist use the new references. Older art examples are archived.
+
 # AI Content Studio
 
 Record a story, then review an animated vertical video in a local browser window. Studio uses the original narration and a reusable illustrated character. It runs on the CPU. No API key, account sign-in or paid video service is needed to render.

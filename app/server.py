@@ -61,6 +61,8 @@ def catalog():
     )
     return {
         "characters": list(animation.PALETTES),
+        "graphiteActions": animation.graphite.ACTIONS,
+        "photos": backgrounds,
         "places": list(animation.PLACES) + backgrounds,
         "actions": list(animation.ACTIONS),
         "music": music,

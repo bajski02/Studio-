@@ -1,3 +1,5 @@
+**Current character direction** · See [graphite production notes](AGENTS.md) and [motion preview](docs/graphite.webp). Stevan and Waist use the new references. Older art examples are archived.
+
 # Production and art guide
 
 ## Voice and story

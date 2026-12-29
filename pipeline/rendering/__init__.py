@@ -10,7 +10,6 @@ from pathlib import Path
 import numpy as np
 
 from pipeline import animation, subtitles
-from pipeline.animation import mini
 
 FPS = 30
 
@@ -79,18 +78,10 @@ def render_segment(path, scene, cues, groups, opts, update):
         "+faststart",
         str(path),
     ]
-    frames = mini.frames(scene,w,cues,first,last-first,FPS,opts["intensity"]) if opts["character"] == mini.NAME else None
     prev = None
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as proc:
         try:
             for i in range(first, last):
-                if frames is not None:
-                    img = next(frames)
-                    subtitles.draw(img, groups, i / FPS, opts["captions"])
-                    proc.stdin.write(img.tobytes())
-                    if i % 15 == 0:
-                        update((i-first)/max(last-first,1))
-                    continue
                 # Animate on twos. Hold drawings, retain 30 Hz caption and mouth timing.
                 t = i / FPS
                 j = bisect_right(cues, t, key=itemgetter("start")) - 1
@@ -116,8 +107,6 @@ def render_segment(path, scene, cues, groups, opts, update):
                 if i % 15 == 0:
                     update((i - first) / max(last - first, 1))
         finally:
-            if frames is not None:
-                frames.close()
             proc.stdin.close()
         if proc.wait(timeout=90):
             raise RuntimeError("FFmpeg failed to encode a scene.")

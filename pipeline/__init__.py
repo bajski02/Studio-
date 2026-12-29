@@ -58,10 +58,6 @@ def run(source, dest, settings, progress=lambda *args: None, edit=None):
             target["action"] = (
                 variants[(variants.index(old) + 1) % len(variants)] if old in variants else "explain"
             )
-    if opts["character"] == "Stevan Mini":
-        for i, scene in enumerate(scenes):
-            scene["mini"] = True
-            scene["entrance"] = i == 0 or scene["place"] != scenes[i-1]["place"]
     if opts["character"] in ("Stevan", "Waist"):
         for i, scene in enumerate(scenes):
             scene["entrance"] = i == 0 or scene["place"] != scenes[i-1]["place"]

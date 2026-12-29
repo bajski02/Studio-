@@ -21,4 +21,3 @@ local/
 .DS_Store
 Thumbs.db
 !tests/demo.mp3
-performer/node_modules/

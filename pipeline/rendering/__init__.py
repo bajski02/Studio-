@@ -20,7 +20,7 @@ def effects(scenes, seconds, dest):
     track = np.zeros(round(seconds * rate), dtype=np.float32)
     rng = np.random.default_rng(81)
     for scene in scenes:
-        a = scene["action"]
+        a = scene.get("story_action", scene["action"])
         if a not in ("bill", "wallet", "balance", "luggage", "sandwich", "passport", "basketball"):
             continue
         at = round((scene["start"] + 0.23) * rate)
@@ -39,7 +39,10 @@ def effects(scenes, seconds, dest):
         out.writeframes((np.clip(track, -1, 1) * 32767).astype("<i2").tobytes())
 
 
-def render_segment(path, scene, cues, groups, opts, update):
+def render_segment(path, scene, cues, groups, opts, update, speech_track=None):
+    rune = opts["character"] == "RUNE"
+    if rune and speech_track is None:
+        speech_track = animation.SpeechTrack(cues)
     w = opts["width"]
     h = w * 16 // 9
     first, last = (round(scene["start"] * FPS), round(scene["end"] * FPS))
@@ -82,18 +85,23 @@ def render_segment(path, scene, cues, groups, opts, update):
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as proc:
         try:
             for i in range(first, last):
-                # Animate on twos. Hold drawings, retain 30 Hz caption and mouth timing.
                 t = i / FPS
-                j = bisect_right(cues, t, key=itemgetter("start")) - 1
-                mouth = cues[j]["value"] if j >= 0 and t < cues[j]["end"] else "X"
-                if i == first or (i - first) % 2 == 0 or prev != mouth:
-                    pose = animation.frame(
-                        scene, max(scene["start"], t), mouth, w, opts["character"], opts["intensity"]
-                    )
-                    prev = mouth
-                img = pose.copy()
+                if rune:
+                    # Sample continuous articulation and acting on the same global caption clock.
+                    img = animation.frame(scene, t, speech_track.at(t), w, "RUNE", opts["intensity"])
+                else:
+                    # Keep the held drawings for existing projects.
+                    j = bisect_right(cues, t, key=itemgetter("start")) - 1
+                    mouth = cues[j]["value"] if j >= 0 and t < cues[j]["end"] else "X"
+                    if i == first or (i - first) % 2 == 0 or prev != mouth:
+                        pose = animation.frame(
+                            scene, max(scene["start"], t), mouth, w, opts["character"], opts["intensity"]
+                        )
+                        prev = mouth
+                    img = pose.copy()
                 if (
-                    scene["start"] > 0
+                    not rune
+                    and scene["start"] > 0
                     and opts["character"] not in animation.graphite.CARRY
                     and i - first < 4
                     and opts["intensity"] > 0.1

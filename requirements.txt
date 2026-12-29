@@ -7,4 +7,5 @@ fastapi==0.141.1
 uvicorn==0.52.1
 python-multipart==0.0.32
 aggdraw==1.5.0
+opencv-python-headless==4.13.0.92
 socksio==1.0.0

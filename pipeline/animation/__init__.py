@@ -5,7 +5,9 @@ from functools import lru_cache
 from math import cos, exp, sin
 from pathlib import Path
 
-from . import graphite
+from . import graphite, rune
+from .rune.speech import SpeechTrack
+
 try:
     import aggdraw as ag
 except ImportError:
@@ -22,6 +24,8 @@ def data(name):
 
 PALETTES = data("characters/palette.json")
 PALETTES["Waist"] = PALETTES["Stevan"]
+PALETTES["RUNE"] = PALETTES["Stevan"]
+FRAMINGS = ("bust", "medium", "full", "face")
 ACTIONS = data("animations/actions.json")
 ACTIONS += [a for a in graphite.ACTIONS if a not in ACTIONS]
 MOUTHS = data("mouth_shapes/visemes.json")
@@ -267,7 +271,74 @@ def object_in_hand(g, action, u, t):
         p("M21 13 L47 9 M20 23 L41 19", None, 1.5)
 
 
-def frame(scene, t, mouth="X", width=540, character="Stevan", intensity=1):
+# Old story rules describe props and locations. The RUNE character responds
+# with facial acting and small gestures, without swapping in other artwork.
+_REACTIONS = {
+    "think": ("look up", "curious"),
+    "skeptical": ("lean in", "skeptical"),
+    "frustration": ("shake head", "frustrated"),
+    "bill": ("look down", "worried"),
+    "wallet": ("double take", "skeptical"),
+    "balance": ("sigh", "unimpressed"),
+    "call": ("listen", "warm"),
+    "basketball": ("emphasize", "pleased"),
+    "sit": ("idle", "neutral"),
+    "laugh": ("laugh", "amused"),
+}
+
+
+def rune_controls(scene):
+    action, mood = scene["action"], scene.get("mood")
+    move, expression = _REACTIONS.get(action, ("present", "warm"))
+    if scene.get("text", "").rstrip().endswith("?") and action in ("explain", "think", "sit"):
+        return "question", mood if mood in rune.EMOTIONS else "curious"
+    return (
+        action if action in rune.MOVES else move,
+        mood if mood in rune.EMOTIONS else expression,
+    )
+
+
+@lru_cache(maxsize=2)
+def _actor(width, height):
+    return rune.Actor(width, height)
+
+
+@lru_cache(maxsize=9)
+def _still_mouth(code):
+    # The still-frame API also accepts a single Rhubarb code.
+    return SpeechTrack([dict(value=code, start=0, end=1)]).at(.5)
+
+
+def _rune_frame(scene, t, mouth, width, intensity):
+    height = width * 16 // 9
+    place = scene["place"]
+    if place in PLACES or place == "auto":
+        image = Image.new("RGB", (width, height), "#f8ead4")
+    else:
+        image = background(place, width).crop((18, 18, width + 18, height + 18))
+    move, emotion = scene["action"], scene.get("mood")
+    if move not in rune.MOVES or emotion not in rune.EMOTIONS:
+        move, emotion = rune_controls(scene)
+    layer = _actor(width, height).render(
+        max(0, t - scene["start"]),
+        move=move,
+        emotion=emotion,
+        speech=_still_mouth(mouth) if isinstance(mouth, str) else mouth,
+        framing=scene.get("framing", "bust"),
+        entrance=scene.get("entrance", False),
+        intensity=intensity,
+        clock=t,
+        previous_move=scene.get("previous_move"),
+        previous_emotion=scene.get("previous_emotion"),
+        previous_t=scene.get("previous_t", 0),
+    )
+    image.paste(layer, mask=layer)
+    return image
+
+
+def frame(scene, t, mouth="X", width=540, character="RUNE", intensity=1):
+    if character == "RUNE":
+        return _rune_frame(scene, t, mouth, width, intensity)
     a, place = scene["action"], scene["place"]
     u = t - scene["start"]
     v = scene.get("variant", 0)
@@ -453,5 +524,12 @@ def frame(scene, t, mouth="X", width=540, character="Stevan", intensity=1):
     return image
 
 
-def preview(character, place, action):
-    return frame(dict(action=action, place=place, start=0, mood="wry"), 1.24, "X", 540, character)
+def preview(character, place, action, emotion="auto", framing="bust"):
+    scene = dict(action=action, place=place, start=0, mood="wry")
+    if character == "RUNE":
+        scene["action"], scene["mood"] = rune_controls(scene)
+        if emotion != "auto":
+            scene["mood"] = emotion
+        scene["framing"] = framing
+        return frame(scene, .42, "X", 540, character)
+    return frame(scene, 1.24, "X", 540, character)

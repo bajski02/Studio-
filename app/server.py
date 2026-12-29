@@ -41,6 +41,8 @@ class Choice(BaseModel):
     model_config = ConfigDict(extra="forbid")
     place: str = "auto"
     action: str = "auto"
+    emotion: str = "auto"
+    framing: str = "bust"
 
 
 class Settings(Choice):
@@ -48,7 +50,7 @@ class Settings(Choice):
     intensity: float = Field(default=1, ge=0, le=1.5)
     captions: Literal["highlight", "plain", "off"] = "highlight"
     limit: Literal[0, 30, 60, 90] = 0
-    character: str = "Stevan"
+    character: str = "RUNE"
     music: str = "off"
     sfx: bool = True
     model: Literal["base.en", "tiny.en", "small"] = "base.en"
@@ -62,6 +64,9 @@ def catalog():
     return {
         "characters": list(animation.PALETTES),
         "graphiteActions": animation.graphite.ACTIONS,
+        "runeActions": list(animation.rune.MOVES),
+        "emotions": list(animation.rune.EMOTIONS),
+        "framings": list(animation.FRAMINGS),
         "photos": backgrounds,
         "places": list(animation.PLACES) + backgrounds,
         "actions": list(animation.ACTIONS),
@@ -72,7 +77,12 @@ def catalog():
 def validate(choice, allow_auto=True):
     assets = catalog()
     auto = ["auto"] if allow_auto else []
-    if choice.place not in assets["places"] + auto or choice.action not in assets["actions"] + auto:
+    actions = assets["actions"] + assets["runeActions"]
+    if isinstance(choice, Settings):
+        actions = assets["runeActions"] if choice.character == "RUNE" else assets["actions"]
+    if choice.emotion not in ["auto", *assets["emotions"]] or choice.framing not in assets["framings"]:
+        raise HTTPException(422, "Unknown expression or framing.")
+    if choice.place not in assets["places"] + auto or choice.action not in actions + auto:
         raise HTTPException(422, "Unknown background or animation.")
     if isinstance(choice, Settings) and (
         choice.character not in assets["characters"] or choice.music not in assets["music"] + ["off"]
@@ -273,10 +283,11 @@ def state():
 
 
 @app.get("/api/art/{character}/{place}/{action}")
-def art(character: str, place: str, action: str):
-    validate(Settings(character=character, place=place, action=action), allow_auto=False)
+def art(character: str, place: str, action: str, emotion: str = "auto", framing: str = "bust"):
+    choice = Settings(character=character, place=place, action=action, emotion=emotion, framing=framing)
+    validate(choice, allow_auto=False)
     data = io.BytesIO()
-    animation.preview(character, place, action).save(data, "JPEG", quality=90)
+    animation.preview(character, place, action, emotion, framing).save(data, "JPEG", quality=90)
     return Response(data.getvalue(), media_type="image/jpeg")
 
 
@@ -314,7 +325,10 @@ def retry(uid: str):
 @app.post("/api/scene/{uid}/{index}")
 def scene(uid: str, index: int, choice: Choice):
     validate(choice)
-    return app.state.studio.requeue(uid, (index, choice.place, choice.action))
+    edit = (index, choice.place, choice.action)
+    if choice.emotion != "auto":
+        edit += (choice.emotion, choice.framing)
+    return app.state.studio.requeue(uid, edit)
 
 
 @app.post("/api/asset/{kind}")

@@ -3,11 +3,13 @@
 import json
 from pathlib import Path
 
-from pipeline import audio, rendering, storytelling, subtitles, transcription
+from pipeline import animation, audio, rendering, storytelling, subtitles, transcription
 
 DEFAULTS = dict(
     width=1080,
-    character="Stevan",
+    character="RUNE",
+    emotion="auto",
+    framing="bust",
     place="auto",
     action="auto",
     model="base.en",
@@ -23,6 +25,32 @@ def save(path, value):
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf8")
     tmp.replace(path)
+
+
+def _rune_scenes(scenes, opts):
+    """Resolve gestures once. A narration beat is not a new camera shot."""
+    previous = last_photo = None
+    for scene in scenes:
+        if "framing" not in scene:
+            scene.setdefault("story_action", scene["action"])
+            move, emotion = animation.rune_controls(scene)
+            scene["action"] = opts["action"] if opts["action"] in animation.rune.MOVES else move
+            scene["mood"] = emotion if opts["emotion"] == "auto" else opts["emotion"]
+            scene["framing"] = opts["framing"]
+        # The story planner's built-in illustration names all map to the
+        # same unprinted paper. Only a change of actual photo is an entrance.
+        photo = scene["place"] if scene["place"] not in animation.PLACES else "auto"
+        scene["entrance"] = previous is None or photo != last_photo
+        if scene["entrance"]:
+            for key in ("previous_move", "previous_emotion", "previous_t"):
+                scene.pop(key, None)
+        else:
+            scene.update(
+                previous_move=previous["action"],
+                previous_emotion=previous["mood"],
+                previous_t=previous["end"] - previous["start"],
+            )
+        previous, last_photo = scene, photo
 
 
 def run(source, dest, settings, progress=lambda *args: None, edit=None):
@@ -45,19 +73,33 @@ def run(source, dest, settings, progress=lambda *args: None, edit=None):
         progress(22, "Loading original timings")
         seconds, words, cues, engine = json.loads(cache.read_text(encoding="utf8"))
         scenes = json.loads((dest / "scenes.json").read_text(encoding="utf8"))
-        index, place, action = edit
+        index, place, action, *acting = edit
         target = scenes[index]
         target["variant"] += 1
         if place != "auto":
             target["place"] = place
         if action != "auto":
             target["action"] = action
-        elif place == "auto":
-            variants = ["explain", "think", "sit", "walk", "coffee"]
+        elif place == "auto" and not acting:
+            variants = (
+                ["explain", "nod", "lean in", "listen", "shrug"]
+                if opts["character"] == "RUNE"
+                else ["explain", "think", "sit", "walk", "coffee"]
+            )
             old = target["action"]
             target["action"] = (
                 variants[(variants.index(old) + 1) % len(variants)] if old in variants else "explain"
             )
+        if opts["character"] == "RUNE":
+            if target["action"] not in animation.rune.MOVES:
+                target["action"], _ = animation.rune_controls(target)
+            if acting:
+                target["mood"], target["framing"] = acting
+                target["place"] = place
+    speech_track = None
+    if opts["character"] == "RUNE":
+        _rune_scenes(scenes, opts)
+        speech_track = animation.SpeechTrack(cues, transcription._pcm(wav), words)
     if opts["character"] in ("Stevan", "Waist"):
         for i, scene in enumerate(scenes):
             scene["entrance"] = i == 0 or scene["place"] != scenes[i-1]["place"]
@@ -74,7 +116,7 @@ def run(source, dest, settings, progress=lambda *args: None, edit=None):
                 progress(pct, f"Drawing scene {i + 1} of {len(scenes)}")
 
             update(0)
-            rendering.render_segment(dest / "drawing.mp4", scene, cues, groups, opts, update)
+            rendering.render_segment(dest / "drawing.mp4", scene, cues, groups, opts, update, speech_track)
             (dest / "drawing.mp4").replace(part)
         pieces.append(part)
     progress(94, "Mixing and checking playback")

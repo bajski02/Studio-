@@ -536,6 +536,13 @@
         margin-top: 8px;
         gap: 7px;
       }
+      .scene .acting {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      }
+      .scene .acting .icon {
+        grid-area: 1 / 3 / 3 / 4;
+      }
       .scene select {
         font-size: 13px;
         padding: 5px;
@@ -872,6 +879,8 @@
             <label class="wide">Character<select id="character"></select></label>
             <label>Background<select id="place"></select></label>
             <label>Animation<select id="action"></select></label>
+            <label>Expression<select id="emotion"></select></label>
+            <label>Framing<select id="framing"></select></label>
             <p class="sub wide">
               Auto matches each scene to the narration. Choose a specific background or action to use it
               throughout your next video.
@@ -1028,16 +1037,22 @@
         captions: "highlight",
         model: "base.en",
         sfx: true,
-        character: "Stevan",
+        character: "RUNE",
+        emotion: "auto",
+        framing: "bust",
         place: "auto",
         action: "auto",
         music: "off",
       };
       let options = { ...defaults };
       try {
-        Object.assign(options, JSON.parse(localStorage.getItem("studio-settings")));
+        const saved = JSON.parse(localStorage.getItem("studio-settings"));
+        Object.assign(options, saved);
+        // Migrate the previous auto default once. Keep explicit looks and gestures.
+        if (saved?.character === "Stevan" && saved.action === "auto" && !("framing" in saved))
+          options.character = "RUNE";
       } catch {}
-      let catalog = { characters: ["Stevan"], places: ["cafe"], actions: ["explain"], music: [], jobs: [] },
+      let catalog = { characters: ["RUNE"], places: ["cafe"], actions: ["explain"], music: [], jobs: [] },
         connected = false;
       let pending = [],
         selected = null,
@@ -1102,13 +1117,18 @@
         if (values.includes(current)) select.value = current;
       }
       function assetChoices(o) {
-        const graphite = ["Stevan","Waist"].includes(o.character);
+        const rune = o.character === "RUNE";
+        const graphite = ["Stevan", "Waist"].includes(o.character);
+        const actions = rune ? catalog.runeActions : graphite ? catalog.graphiteActions : catalog.actions;
+        $("emotion").parentElement.hidden = $("framing").parentElement.hidden = !rune;
+        fill($("emotion"), ["auto", ...(catalog.emotions || [])], o.emotion);
+        fill($("framing"), catalog.framings || ["bust"], o.framing);
         fill($("character"), catalog.characters, o.character);
-        fill($("place"), ["auto", ...(graphite ? catalog.photos || [] : catalog.places)], o.place);
-        fill($("action"), ["auto", ...(graphite ? catalog.graphiteActions || [] : catalog.actions)], o.action);
+        fill($("place"), ["auto", ...(graphite || rune ? catalog.photos || [] : catalog.places)], o.place);
+        fill($("action"), ["auto", ...(actions || [])], o.action);
         fill($("music"), ["off", ...catalog.music], o.music);
       }
-      const assetKeys = ["character", "place", "action", "music"];
+      const assetKeys = ["character", "place", "action", "emotion", "framing", "music"];
       function readAssets() {
         return Object.fromEntries(assetKeys.map((k) => [k, $(k).value]));
       }
@@ -1571,19 +1591,34 @@
           act = make("select");
         bg.setAttribute("aria-label", "Scene " + (index + 1) + " background");
         act.setAttribute("aria-label", "Scene " + (index + 1) + " animation");
-        fill(bg, ["auto", ...catalog.places], scene.place);
-        fill(act, ["auto", ...catalog.actions], scene.action);
+        const rune = Boolean(scene.framing);
+        fill(bg, ["auto", ...(rune ? catalog.photos : catalog.places)], scene.place);
+        fill(act, rune ? catalog.runeActions : ["auto", ...catalog.actions], scene.action);
+        let emotion, framing;
+        if (rune) {
+          inputs.classList.add("acting");
+          emotion = make("select");
+          framing = make("select");
+          emotion.setAttribute("aria-label", "Scene " + (index + 1) + " expression");
+          framing.setAttribute("aria-label", "Scene " + (index + 1) + " framing");
+          fill(emotion, catalog.emotions, scene.mood);
+          fill(framing, catalog.framings, scene.framing);
+        }
         const regenerate = tool("reset", "Regenerate scene " + (index + 1), () => {
           $("player").pause();
           const same = bg.value === scene.place && act.value === scene.action;
           queue(
             "scene/" + encode(id) + "/" + index,
-            JSON.stringify({ place: bg.value, action: same ? "auto" : act.value }),
+            JSON.stringify(rune
+              ? { place: bg.value, action: act.value, emotion: emotion.value, framing: framing.value }
+              : { place: bg.value, action: same ? "auto" : act.value }),
             { "Content-Type": "application/json" },
             id,
           );
         });
-        inputs.append(bg, act, regenerate);
+        inputs.append(bg, act);
+        if (rune) inputs.append(emotion, framing);
+        inputs.append(regenerate);
         row.append(jump, inputs);
         return row;
       }
@@ -1629,13 +1664,15 @@
         const art = [
           o.character,
           o.place === "auto" ? catalog.places[0] : o.place,
-          o.action === "auto" ? catalog.actions[0] : o.action,
+          o.action === "auto" ? (o.character === "RUNE" ? "present" : catalog.actions[0]) : o.action,
         ];
+        const query = new URLSearchParams({ emotion: o.emotion, framing: o.framing });
         const done = j?.status === "done",
-          key = JSON.stringify([j?.id, j?.status, done ? null : art]);
+          key = JSON.stringify([j?.id, j?.status, done ? null : [art, query.toString()]]);
         if (key !== displayKey) {
           displayKey = key;
-          $("previewLabel").textContent = j ? itemTitle(j) : art[0] + " · " + art[1].replace(/_/g, " ");
+          const place = o.character === "RUNE" && o.place === "auto" ? "paper" : art[1].replace(/_/g, " ");
+          $("previewLabel").textContent = j ? itemTitle(j) : art[0] + " · " + place;
           $("finished").hidden = !done;
           $("player").hidden = !done;
           $("poster").hidden = done;
@@ -1646,7 +1683,7 @@
             $("player").pause();
             $("player").removeAttribute("src");
             $("player").load();
-            $("poster").src = "/api/art/" + art.map(encode).join("/");
+            $("poster").src = "/api/art/" + art.map(encode).join("/") + "?" + query;
           }
         }
         if (j && !done) {

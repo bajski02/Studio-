@@ -261,7 +261,9 @@ def mix():
         out.writeframes((np.clip(a, -0.94, 0.94) * 32767).astype("<i2").tobytes())
 
 
-if len(sys.argv) > 2:
+if __name__ != '__main__':
+    pass
+elif len(sys.argv) > 2:
     sheet = Image.new("RGB", (900, 1280))
     for i, row in enumerate(shots[:-1]):
         t = min(row[0] + 0.9, shots[i + 1][0] - 0.15)

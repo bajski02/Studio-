@@ -48,6 +48,10 @@ def actor(style, action, u, mouth, strength=1, reveal=True):
         for x,y in ([(96,101),(135,102)] if waist else [(101,108),(139,110)]):
             draw.ellipse((x-9,y-4,x+8,y+4),fill='#d2bda1')
             draw.arc((x-10,y-5,x+9,y+2),0,180,fill='#352c23',width=2)
+    if not isinstance(mouth, str):
+        from .speech import articulate
+        articulate(head, mouth)
+        mouth = 'X'
     opening = dict(B=3,C=6,D=9,E=7,F=5,G=3,H=5).get(mouth,0)
     if opening:
         x,y = (117,142) if waist else (119,148)

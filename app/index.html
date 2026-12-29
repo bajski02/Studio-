@@ -1102,10 +1102,11 @@
         if (values.includes(current)) select.value = current;
       }
       function assetChoices(o) {
-        const graphite = ["Stevan","Waist"].includes(o.character);
+        const mini = o.character === "Stevan Mini";
+        const graphite = mini || ["Stevan","Waist"].includes(o.character);
         fill($("character"), catalog.characters, o.character);
         fill($("place"), ["auto", ...(graphite ? catalog.photos || [] : catalog.places)], o.place);
-        fill($("action"), ["auto", ...(graphite ? catalog.graphiteActions || [] : catalog.actions)], o.action);
+        fill($("action"), ["auto", ...(mini ? catalog.miniActions : graphite ? catalog.graphiteActions || [] : catalog.actions)], o.action);
         fill($("music"), ["off", ...catalog.music], o.music);
       }
       const assetKeys = ["character", "place", "action", "music"];
@@ -1572,7 +1573,7 @@
         bg.setAttribute("aria-label", "Scene " + (index + 1) + " background");
         act.setAttribute("aria-label", "Scene " + (index + 1) + " animation");
         fill(bg, ["auto", ...catalog.places], scene.place);
-        fill(act, ["auto", ...catalog.actions], scene.action);
+        fill(act, ["auto", ...(scene.mini ? catalog.miniActions : catalog.actions)], scene.action);
         const regenerate = tool("reset", "Regenerate scene " + (index + 1), () => {
           $("player").pause();
           const same = bg.value === scene.place && act.value === scene.action;

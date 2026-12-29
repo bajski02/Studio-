@@ -1,3 +1,5 @@
+[Stevan Mini character library and render commands](performer/README.md)
+
 **Current character direction** · See [graphite production notes](AGENTS.md) and [motion preview](docs/graphite.webp). Stevan and Waist use the new references. Older art examples are archived.
 
 # AI Content Studio

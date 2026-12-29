@@ -28,6 +28,7 @@ from starlette.background import BackgroundTask
 
 import pipeline
 from pipeline import animation
+from pipeline.animation import mini
 
 ROOT = animation.ROOT
 MIB = 1024**2
@@ -54,13 +55,16 @@ class Settings(Choice):
     model: Literal["base.en", "tiny.en", "small"] = "base.en"
 
 
+
+
 def catalog():
     backgrounds = sorted(p.stem for p in (ROOT / "local/backgrounds").glob("*.png") if p.is_file())
     music = sorted(
         p.name for p in (ROOT / "local/music").glob("*") if p.suffix in {".wav", ".mp3"} and p.is_file()
     )
     return {
-        "characters": list(animation.PALETTES),
+        "characters": list(animation.PALETTES) + ([mini.NAME] if mini.moves() else []),
+        "miniActions": mini.moves(),
         "graphiteActions": animation.graphite.ACTIONS,
         "photos": backgrounds,
         "places": list(animation.PLACES) + backgrounds,
@@ -72,7 +76,7 @@ def catalog():
 def validate(choice, allow_auto=True):
     assets = catalog()
     auto = ["auto"] if allow_auto else []
-    if choice.place not in assets["places"] + auto or choice.action not in assets["actions"] + auto:
+    if choice.place not in assets["places"] + auto or choice.action not in assets["actions"] + (assets["miniActions"] if getattr(choice, "character", mini.NAME) == mini.NAME else []) + auto:
         raise HTTPException(422, "Unknown background or animation.")
     if isinstance(choice, Settings) and (
         choice.character not in assets["characters"] or choice.music not in assets["music"] + ["off"]
@@ -276,7 +280,8 @@ def state():
 def art(character: str, place: str, action: str):
     validate(Settings(character=character, place=place, action=action), allow_auto=False)
     data = io.BytesIO()
-    animation.preview(character, place, action).save(data, "JPEG", quality=90)
+    preview = mini.preview(place, action) if character == mini.NAME else animation.preview(character, place, action)
+    preview.save(data, "JPEG", quality=90)
     return Response(data.getvalue(), media_type="image/jpeg")
 
 

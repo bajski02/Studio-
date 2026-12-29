@@ -1,0 +1,9 @@
+{
+  "move":"wave", "emotion":"grin", "carry":"crossbody", "frame":"full",
+  "width":720, "height":1000, "seconds":6, "fps":60, "drawIn":true,
+  "timeline":[
+    {"at":1.3, "move":"explain","emotion":"curious"},
+    {"at":2.7, "move":"shrug","emotion":"skeptical","fade":0.48},
+    {"at":4.2, "move":"hands on hips","emotion":"smug","fade":0.42}
+  ]
+}

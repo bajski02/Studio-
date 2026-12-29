@@ -1,4 +1,7 @@
 # Studio production
+## Stevan Mini
+
+For new 2D character work, use the editable [Stevan Mini rig](performer/README.md). Preview with the offline picker. Keep the facial reference, tied hair, hoodie and RUNE bag consistent. The legacy pose guidance below applies only to the older graphite renderer. Use the Mini speech track with the user's recording. Lock the head when checking lips. Confirm style with the user before converting an existing episode. Keep narration and exports local.
 
 Use only the unchanged crossbody and waist WebPs in assets/characters/graphite as the character references. The paired grayscale PNGs define transparency. Stevan defaults to crossbody. Waist uses the pocket pose. Earlier artwork and the Midnight and Ochre rigs are legacy only. This direction supersedes earlier visual guidance.
 

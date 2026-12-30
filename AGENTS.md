@@ -17,3 +17,5 @@ Before creating the next episode, read the current private Studio project handof
 
 ## Acting references
 Use only the corrected Gemini c351f305722e28be sheets and earlier c3f3f55e2806a48a standing still for acting guides. Rebuild with bash pipeline/animation/rune/references.sh /absolute/path/to/uploads from the four private sheets and single PNG still delivered as .gif. Consult local/rune-refs/{angle,pose,action,reaction} and standing.png. Match movement to the recording. Use action/shrug for the church hands beat. Keep the approved face and RUNE marks, dark cargo pants, dark runners and one crossbody fanny pack. Use pose/neutral for strap direction throughout, even when other panels reverse it. Check a short performance test before expanding.
+
+For walk-in and pointing gestures, use the private Studio Library original RUNE-Walk-Point.gif (640x360, 30 frames in 3 seconds). Decode in local/rune-refs/motion at source timing. Frames 1–9 walk, 10–19 raise and point, 20–30 lower and bring the other hand to the chest. Use as movement reference, not a seamless loop.

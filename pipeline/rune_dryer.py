@@ -244,7 +244,19 @@ def finished(t):
 
 
 if __name__ == "__main__":
-    mix(job, ranges)
+    use_ink = "--ink" in sys.argv
+    if use_ink:
+        from .dryer_ink import prepare, portrait
+
+        sys.argv.remove("--ink")
+        prepare(
+            clock
+            if len(sys.argv) == 2
+            else [4.36, 16, 20, 25.3, 30.95, 33, 34.75, 46.9]
+        )
+        mix(job, ranges, 0.037, 1.19)
+    else:
+        mix(job, ranges)
     if len(sys.argv) > 2:
         sheet = Image.new("RGB", (800, 1140))
         for i, t in enumerate(
@@ -287,6 +299,14 @@ if __name__ == "__main__":
             "-",
             "-i",
             str(job / "mix2.wav"),
+            *(
+                [
+                    "-af",
+                    "volume=2dB,aresample=192000,alimiter=limit=0.81:attack=5:release=60:level=false:latency=true,aresample=48000",
+                ]
+                if use_ink
+                else []
+            ),
             "-c:v",
             "libx264",
             "-preset",

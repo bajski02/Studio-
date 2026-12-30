@@ -34,9 +34,9 @@ const expression={
   brows:['M271 194C298 159 313 170 356 169Q367 170 360 188C327 191 305 173 271 194Z','M383 176Q379 154 390 149C403 141 409 149 415 171Q401 156 383 176Z']}
 }
 const names=['listening','amused','surprised','hurt','annoyed','skeptical']
-function take(name,t,width=512,paper=true){
+function acting(name,t){
  const base=controls(t)
- if(name==='big-surprise') return pose(base,width,paper)
+ if(name==='big-surprise') return base
  if(!names.includes(name))throw Error('Unknown expression '+name)
  let c={eyes:0,brow:0,gaze:0,blink:0,jaw:0,head:0,bun:0,shoulder:0,breath:base.breath*.62}
  // Catch, settle, hold, release. Pause lengths differ across reactions.
@@ -94,6 +94,7 @@ function take(name,t,width=512,paper=true){
     c.head=.405*beat(.57,1,1.89,2.58,.84)
     c.blink=close(1.92)
  }
- return pose(c,width,paper)
+ return c
 }
-module.exports={names,take}
+function take(name,t,width=512,paper=true){return pose(acting(name,t),width,paper)}
+module.exports={names,take,acting}

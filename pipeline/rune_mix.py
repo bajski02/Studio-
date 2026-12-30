@@ -32,7 +32,7 @@ def unit(a):
     return a / (1e-6 + np.abs(a).max())
 
 
-def mix(job, times):
+def mix(job, times, bed_level=0.052, dialogue_gain=1.0):
     v = read(job / "voice.wav")
 
     def stem(name):
@@ -84,8 +84,8 @@ def mix(job, times):
             [0.5, 1, 1, 0.18, 0.18, 0, 0, 1, 1, 0],
         )
         bed = music[m : m + n]
-        bed = bed * 0.052 / (np.std(music) + 1e-6) * duck
-        y = (v[j : j + n] + track[j : j + n]) * 0.91
+        bed = bed * bed_level / (np.std(music) + 1e-6) * duck
+        y = (v[j : j + n] * dialogue_gain + track[j : j + n]) * 0.91
         if a > 41:
             y[: int(0.012 * R)] *= 0
         y[:480] *= np.linspace(0, 1, 480)

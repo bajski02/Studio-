@@ -60,13 +60,19 @@ def run(source, dest, settings, progress=lambda *args: None, edit=None):
     wav = dest / "clean.wav"
     master = dest / "voice.wav"
     cache = dest / "timings.json"
+    refresh_mouth = False
     if edit is None:
         progress(2, "Cleaning narration")
         seconds = audio.clean(source, wav, opts["limit"], master)
         progress(9, "Transcribing words")
         words = transcription.transcribe(wav, opts["model"])
         progress(19, "Timing mouth shapes")
-        cues, engine = transcription.lips(wav, words)
+        if opts["character"] == "RUNE":
+            from .animation.rune.rhubarb import recognize
+            cues = recognize(dest, transcription._pcm(wav) * 32768, words)
+            engine = "rhubarb"
+        else:
+            cues, engine = transcription.lips(wav, words)
         save(cache, [seconds, words, cues, engine])
         scenes = storytelling.plan(words, seconds, opts)
     else:
@@ -98,6 +104,13 @@ def run(source, dest, settings, progress=lambda *args: None, edit=None):
                 target["place"] = place
     speech_track = None
     if opts["character"] == "RUNE":
+        if engine != "rhubarb":
+            from .animation.rune.rhubarb import recognize
+            progress(23, "Upgrading cached speech to Rhubarb")
+            cues = recognize(dest, transcription._pcm(wav) * 32768, words)
+            engine = "rhubarb"
+            save(cache, [seconds, words, cues, engine])
+            refresh_mouth = True
         _rune_scenes(scenes, opts)
         speech_track = animation.SpeechTrack(cues, transcription._pcm(wav), words)
     if opts["character"] in ("Stevan", "Waist"):
@@ -109,7 +122,7 @@ def run(source, dest, settings, progress=lambda *args: None, edit=None):
     pieces = []
     for i, scene in enumerate(scenes):
         part = dest / f"piece{i:04}.mp4"
-        if edit is None or i in (edit[0], edit[0]+1) or not part.is_file():
+        if edit is None or refresh_mouth or i in (edit[0], edit[0]+1) or not part.is_file():
 
             def update(frac):
                 pct = 26 + 66 * ((i + frac) / len(scenes) if edit is None else frac)

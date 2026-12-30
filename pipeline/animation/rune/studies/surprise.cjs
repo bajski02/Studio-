@@ -130,6 +130,7 @@ function mouth(c,j,p){
  'M329 310Q344 280 352 280Q337 291 336 306L350 286L345 300Q357 278 367 274L356 290L364 284L371 271L370 281Q383 269 398 279Q389 269 377 269Q397 264 404 298C396 268 381 274 361 289Q340 311 328 332Z','#382012')
  s+=p('M361 314Q373 312 392 313Q391 327 376 326Q366 326 361 314Z','M362 337Q374 332 392 335Q392 347 377 347Q369 347 362 337Z','#5a3320')
  s+=p('M361 314Q372 312 392 313L386 316L367 315Q377 319 377 324L371 320Z','M362 337Q374 332 392 335L386 338L367 339Q377 341 377 345L371 342Z','#3b2112')
+ if(c.dialogue)return s+c.dialogue(c)
  if(c.acting && c.acting.lip){
    const {lip,amount,teeth}=c.acting
    const outline=tween('M335 303C349 301 364 297 377 299C384 300 395 296 399 302C396 301 394 299 391 300C374 300 357 301 335 303Z',lip,amount)
@@ -209,5 +210,5 @@ function pose(c,width=512,paper=true){
  let frame=clothing(c)+grp(`translate(${-12*c.head} ${-4*c.head-1.65*c.breath}) rotate(${-3*c.head} 259 290)`,portrait(c))
  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${width}" viewBox="0 -14 512 512" stroke-linejoin="round" stroke-linecap="round"><defs>${defs}</defs>${paper?'<path fill="#fff2e1" d="M0 -14H512V512H0Z"/>':''}${frame}</svg>`
 }
-module.exports={draw,controls,pose,track}
+module.exports={draw,controls,pose,track,defs,portrait}
 if(require.main===module)process.stdout.write(draw(Number(process.argv[2])||0))

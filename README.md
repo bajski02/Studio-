@@ -1,8 +1,16 @@
-**Current character direction** · See [graphite production notes](AGENTS.md) and [motion preview](docs/graphite.webp). Stevan and Waist use the new references. Older art examples are archived.
-
 # AI Content Studio
 
 Record a story, then review an animated vertical video in a local browser window. Studio uses the original narration and a reusable illustrated character. It runs on the CPU. No API key, account sign-in or paid video service is needed to render.
+
+## RUNE character library
+
+<img src="assets/characters/rune/ink/stevan.webp" alt="Stevan wearing the RUNE Balance runners" height="258"> <img src="assets/characters/rune/ink/preview.webp" alt="Expression and articulation loop" height="258"> <img src="assets/characters/rune/ink/gestures.webp" alt="Four gesture drawings" height="258">
+
+[Character artwork](assets/characters/rune/ink) · [Rig and exporters](pipeline/animation/rune) · [Production notes](AGENTS.md)
+
+Studio uses the clean-line RUNE character by default. Pick a move and emotion independently. The four separate gesture drawings are stills. The animation rig controls the standing model.
+
+To rebuild the offline kit after setup, run `python -m pipeline.animation.rune.pack RUNE-Library.zip` from the repository root. Extract it and open **Open.html** to browse the transparent PNGs and 30 fps WebP loops. **RUNE.stretch** contains twelve expression cels, eight speech shapes and a silent articulation sequence for Stretchy Studio. The full 24 expressions are available in Studio and as PNGs. Use recorded speech cues in Studio for real dialogue.
 
 ## First run on Windows 11
 

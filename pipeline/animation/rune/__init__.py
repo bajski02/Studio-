@@ -4,4 +4,6 @@ from .motion import MOVES, EMOTIONS
 from .speech import SpeechTrack
 from .actor import Actor
 
-__all__ = ("Actor", "SpeechTrack", "MOVES", "EMOTIONS")
+from .ink_actor import InkActor
+
+__all__ = ("InkActor", "Actor", "SpeechTrack", "MOVES", "EMOTIONS")

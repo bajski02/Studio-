@@ -300,7 +300,7 @@ def rune_controls(scene):
 
 @lru_cache(maxsize=2)
 def _actor(width, height):
-    return rune.Actor(width, height)
+    return rune.InkActor(width, height)
 
 
 @lru_cache(maxsize=9)

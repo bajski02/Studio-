@@ -130,6 +130,15 @@ function mouth(c,j,p){
  'M329 310Q344 280 352 280Q337 291 336 306L350 286L345 300Q357 278 367 274L356 290L364 284L371 271L370 281Q383 269 398 279Q389 269 377 269Q397 264 404 298C396 268 381 274 361 289Q340 311 328 332Z','#382012')
  s+=p('M361 314Q373 312 392 313Q391 327 376 326Q366 326 361 314Z','M362 337Q374 332 392 335Q392 347 377 347Q369 347 362 337Z','#5a3320')
  s+=p('M361 314Q372 312 392 313L386 316L367 315Q377 319 377 324L371 320Z','M362 337Q374 332 392 335L386 338L367 339Q377 341 377 345L371 342Z','#3b2112')
+ if(c.acting && c.acting.lip){
+   const {lip,amount,teeth}=c.acting
+   const outline=tween('M335 303C349 301 364 297 377 299C384 300 395 296 399 302C396 301 394 299 391 300C374 300 357 301 335 303Z',lip,amount)
+   s+=fade(1-amount,path('M332 306Q374 291 400 302Q394 306 385 304L348 304Z','url(#lip)'))
+   s+=path(outline,'url(#cavity)')
+   if(teeth)s+='<clipPath id="lips">'+path(outline)+'</clipPath><g clip-path="url(#lips)">'+
+     fade(amount,path('M326 289L405 289L400 303Q361 313 326 296Z','#ffefda'))+'</g>'
+   return s+line(outline,1.48+amount*.65,'#3d170b')
+ }
  const aperture=j('M335 303C349 301 364 297 377 299C384 300 395 296 399 302C396 301 394 299 391 300C374 300 357 301 335 303Z',
  'M349 327C351 311 366 289 384 287C399 285 394 297 394 322C389 321 386 321 383 321C373 321 362 324 349 327Z')
  s+=p('M332 306Q374 291 400 302Q394 306 385 304L348 304Z','M347 329Q370 303 395 323Q394 327 385 326L351 330Z','url(#lip)')
@@ -152,9 +161,12 @@ function eyes(c){
     const shape=far?
       ['M383 205C389 192 407 191 411 206C412 227 392 233 383 205Z','M379 199C382 178 405 170 409 193C415 225 386 228 379 199Z','M383 209C390 214 404 216 411 208C404 216 390 214 383 209Z']:
       ['M293 210C305 200 333 192 344 202C341 226 313 227 293 210Z','M287 202C294 178 327 162 339 190C348 230 301 228 287 202Z','M293 211C307 217 329 218 344 209C329 218 307 217 293 211Z']
-    const contour=tween(tween(shape[0],shape[1],e),shape[2],blink)
+    const act=c.acting
+    const lid=act?.lids?.[far?1:0]
+    const contour=tween(lid?tween(shape[0],lid[0],act.squint):tween(shape[0],shape[1],e),shape[2],blink)
     const idx=far?'far':'near'
-    const cx=(far?397:330)+c.gaze*(far?.75:2.4)-e*(far?3.8:4.5),cy=(far?213:208)-e*(far?12:9)
+    const cx=(far?397:330)+c.gaze*(far?.75:2.4)-e*(far?3.8:4.5)+(far?(act?.farX??(act?.dx||0)*.6):(act?.dx||0))
+    const cy=(far?213:208)-e*(far?12:9)+(act?.dy||0)
     const upper=contour.split('C').slice(0,2).join('C')
     const eyeColor='url(#eye)'
     s+=fade(openness,path(far?'M388 226Q400 231 409 222Q406 235 388 226Z':tween('M309 229Q325 234 345 219Q332 236 309 229Z','M307 231Q332 232 341 214Q334 236 307 231Z',e),'#c07850'))
@@ -169,13 +181,18 @@ function eyes(c){
     const crease=far?['M384 198C389 183 406 182 411 197Q398 179 384 198Z','M380 187C386 162 405 161 410 185Q397 155 380 187Z']:
       ['M289 204C300 186 329 177 343 192Q323 178 289 204Z','M286 187C300 159 333 150 341 182Q324 149 286 187Z']
     s+=fade(.8-.45*blink,path(tween(crease[0],crease[1],e),'#96522e'))
-    s+=line(upper,1.65,black)+path(tween(tween(lash[0],lash[1],e),lash[2],blink),black)
+    s+=line(upper,1.65,black)+path(tween(lid?tween(lash[0],lid[1],act.squint):tween(lash[0],lash[1],e),lash[2],blink),black)
  }
- const near=B('M271 191C292 145 303 156 358 165Q368 168 360 185C323 179 302 166 271 191Z','M270 178C277 130 303 113 346 139Q355 143 349 161C316 143 290 135 270 178Z')
- const far=B('M385 189Q385 167 395 167C409 163 419 162 420 187Q411 174 385 189Z','M381 163Q379 141 388 137C399 127 409 141 415 164Q401 138 381 163Z')
+ let near=B('M271 191C292 145 303 156 358 165Q368 168 360 185C323 179 302 166 271 191Z','M270 178C277 130 303 113 346 139Q355 143 349 161C316 143 290 135 270 178Z')
+ let far=B('M385 189Q385 167 395 167C409 163 419 162 420 187Q411 174 385 189Z','M381 163Q379 141 388 137C399 127 409 141 415 164Q401 138 381 163Z')
+ if(c.acting?.brows){
+    near=tween(near,c.acting.brows[0],c.acting.brow)
+    far=tween(far,c.acting.brows[1],c.acting.brow)
+ }
  s+=fade(.24,grp('translate(0 5)',path(near,'#8c3c1e')+path(far,'#8c3c1e')))
  s+=path(near,'url(#brow)',1.1)+path(far,'url(#brow)',1)
- s+=path(B('M363 183Q369 175 363 164Q372 174 363 183Z','M351 159Q357 149 350 138Q360 146 351 159Z'),'#4d2916')
+ const accent=path(B('M363 183Q369 175 363 164Q372 174 363 183Z','M351 159Q357 149 350 138Q360 146 351 159Z'),'#4d2916')
+ s+=c.acting?.brow?fade(1-c.acting.brow,accent):accent
  return s
 }
 function nose(c){
@@ -186,9 +203,11 @@ function nose(c){
  n('M362 268Q376 258 383 268Q376 266 362 268Z','M362 260Q377 249 383 258Q374 256 362 260Z','#371708')
 }
 function draw(t,width=512){
- const c=controls(t)
- let frame=clothing(c)+grp(`translate(${-12*c.head} ${-4*c.head-1.65*c.breath}) rotate(${-3*c.head} 259 290)`,portrait(c))
- return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${width}" viewBox="0 -14 512 512" stroke-linejoin="round" stroke-linecap="round"><defs>${defs}</defs><path fill="#fff2e1" d="M0 -14H512V512H0Z"/>${frame}</svg>`
+ return pose(controls(t),width)
 }
-module.exports={draw,controls}
+function pose(c,width=512,paper=true){
+ let frame=clothing(c)+grp(`translate(${-12*c.head} ${-4*c.head-1.65*c.breath}) rotate(${-3*c.head} 259 290)`,portrait(c))
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${width}" viewBox="0 -14 512 512" stroke-linejoin="round" stroke-linecap="round"><defs>${defs}</defs>${paper?'<path fill="#fff2e1" d="M0 -14H512V512H0Z"/>':''}${frame}</svg>`
+}
+module.exports={draw,controls,pose,track}
 if(require.main===module)process.stdout.write(draw(Number(process.argv[2])||0))
